@@ -1,0 +1,94 @@
+name: Publish to OBS
+
+# A new tag (v0.1.0…) sends that version to OBS. "Run workflow" sends the
+# current main (version 0.1.0+git<n>.<hash>), useful for testing builds.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: {}
+
+jobs:
+  obs:
+    runs-on: ubuntu-latest
+    # The OBS source services (tar_scm, cargo_vendor…) are only packaged
+    # for openSUSE.
+    container: registry.opensuse.org/opensuse/tumbleweed:latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      OBS_PROJECT: home:Luthenis:ogc-handheld
+      OBS_PACKAGE: ocelado-package
+      OBS_API: https://api.opensuse.org
+    steps:
+      - name: Install osc and the source services
+        run: |
+          zypper --non-interactive --gpg-auto-import-keys refresh
+          zypper --non-interactive install --no-recommends \
+            git tar zstd gzip cargo osc \
+            obs-service-tar_scm obs-service-recompress \
+            obs-service-set_version obs-service-cargo_vendor
+
+      # Full history and tags: the version comes from the latest tag
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure osc credentials
+        env:
+          OBS_USER: ${{ secrets.OBS_USER }}
+          OBS_PASSWORD: ${{ secrets.OBS_PASSWORD }}
+        run: |
+          mkdir -p ~/.config/osc
+          cat > ~/.config/osc/oscrc <<OSCRC
+          [general]
+          apiurl = ${OBS_API}
+          [${OBS_API}]
+          user = ${OBS_USER}
+          pass = ${OBS_PASSWORD}
+          credentials_mgr_class = osc.credentials.PlaintextConfigFileCredentialsManager
+          OSCRC
+          chmod 600 ~/.config/osc/oscrc
+
+      - name: Create the OBS package if it does not exist
+        run: |
+          if ! osc meta pkg "$OBS_PROJECT" "$OBS_PACKAGE" >/dev/null 2>&1; then
+            cat > /tmp/meta.xml <<META
+          <package name="${OBS_PACKAGE}" project="${OBS_PROJECT}">
+            <title>ocelado-package: graphical package manager for Ocelado Linux</title>
+            <description>Graphical package manager for Ocelado Linux: installs and removes RPM packages through ocelado-update, with a summary before anything changes and an easy way back. Sources: https://github.com/ocelado-linux/ocelado-package</description>
+          </package>
+          META
+            osc meta pkg "$OBS_PROJECT" "$OBS_PACKAGE" -F /tmp/meta.xml
+          fi
+
+      - name: Run the source services and commit to OBS
+        env:
+          # The repository is private: tar_scm clones it with the job's
+          # read-only token (tar_scm only accepts http/git/ssh URLs)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          osc checkout "$OBS_PROJECT" "$OBS_PACKAGE" -o obs
+          cd obs
+          cp ../packaging/ocelado-package.spec ../packaging/_service .
+          sed -i "s|<param name=\"url\">[^<]*</param>|<param name=\"url\">https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git</param>|" _service
+          # Build exactly the pushed tag; main when started by hand
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            sed -i "s|<param name=\"revision\">main</param>|<param name=\"revision\">${GITHUB_REF_NAME}</param>|" _service
+          fi
+          # Drop the tarballs of the previous version
+          rm -f ./*.tar.zst ./*.tar ./*.obscpio ./*.obsinfo
+          osc service manualrun
+          # tar_scm leaves its git clone here (with the token in .git/config)
+          rm -rf ./ocelado-package/
+          # Back to the public URL, and never send the token to OBS
+          sed -i "s|<param name=\"url\">[^<]*</param>|<param name=\"url\">https://github.com/ocelado-linux/ocelado-package.git</param>|" _service
+          if grep -rlF "$GITHUB_TOKEN" --exclude-dir=.osc . ; then
+            echo "The token ended up in the files above; not committing" >&2
+            exit 1
+          fi
+          ls -l
+          osc addremove
+          osc status
+          osc commit -m "ocelado-package $(sed -n 's/^Version: *//p' ocelado-package.spec) (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})"

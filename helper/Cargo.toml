@@ -1,0 +1,18 @@
+[package]
+name = "ocelado-package-helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Root helpers of Ocelado Package, run through pkexec"
+
+[dependencies]
+ocelado-package-core = { path = "../core" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+libc = "0.2"
+
+[features]
+# Lets the tests replace the system paths through the environment. Never
+# enabled in packages: the helpers run as root.
+testing = []

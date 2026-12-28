@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Ocelado Package
+GenericName=Package manager
+GenericName[es]=Gestor de paquetes
+Comment=Install and remove packages on Ocelado Linux
+Comment[es]=Instala y quita paquetes en Ocelado Linux
+Exec=ocelado-package
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+Keywords=package;rpm;install;remove;software;paquete;instalar;quitar;ocelado;
+StartupNotify=true
