@@ -105,6 +105,12 @@ h rollback 42 >/dev/null; is "rollback" "$(cat ids)" 41,42
 h discard >/dev/null; is "discard" "$(cat ids)" 41,41
 touch discard; h apply --plan "$(id_of --install extra)" --install extra >/dev/null; is "discarded snapshot is noticed" $? 44
 
+echo "# unreadable repository"
+umount "$first"; zypper --root "$first" rr prueba firmado >/dev/null 2>&1; zypper --root "$first" ar "dir://$work/gone" gone >/dev/null; rm -rf "$first"/var/*
+out="$(q search app)"; is "an unreadable repository is an error, not an empty list" $? 2
+has "and says why" "$out" "Valid metadata not found"
+zypper --root "$first" rr gone >/dev/null; zypper --root "$first" ar "dir://$work/repo" prueba >/dev/null; mount --bind "$first" "$first"
+
 echo "# keys"
 unset OZYP_NOGPG
 export GNUPGHOME="$work/gpg"; mkdir -m 700 "$GNUPGHOME"

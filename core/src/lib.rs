@@ -10,7 +10,7 @@ pub mod progress;
 pub mod search;
 pub mod snapshots;
 pub mod validate;
-mod xml;
+pub mod xml;
 
 use serde::{Deserialize, Serialize};
 

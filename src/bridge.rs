@@ -293,9 +293,10 @@ impl qobject::Backend {
                 match result {
                     Ok(v) => {
                         obj.as_mut().set_keys_json(to_json(&v["keys"]));
+                        let asks = v["keys"].as_array().is_some_and(|k| !k.is_empty());
                         let error: Option<Failure> = serde_json::from_value(v["error"].clone()).ok();
                         // the key dialog already explains that one
-                        obj.as_mut().note(error.as_ref().filter(|e| e.reason != Reason::Key));
+                        obj.as_mut().note(error.as_ref().filter(|e| !(asks && e.reason == Reason::Key)));
                     }
                     Err(e) => obj.as_mut().note(Some(&e)),
                 }

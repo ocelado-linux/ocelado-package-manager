@@ -119,7 +119,7 @@ Item {
                 visible: page.problem.reason !== undefined
                 title: visible ? Texts.failure(page.problem.reason).title : ""
                 text: page.results.length > 0 ? qsTr("Se muestra la última lista de paquetes descargada.")
-                                              : visible ? Texts.failure(page.problem.reason).text + (page.problem.reason === "unknown" ? "\n" + page.problem.detail : "") : ""
+                                              : visible ? Texts.failure(page.problem.reason).text + (page.problem.detail ? "\n" + page.problem.detail : "") : ""
                 OButton {
                     text: qsTr("Reintentar")
                     enabled: !Backend.refreshing
@@ -142,7 +142,7 @@ Item {
                 }
             }
             RowLayout {
-                visible: Backend.searching || Backend.refreshing || page.shown.length === 0
+                visible: Backend.searching || Backend.refreshing || (page.shown.length === 0 && page.problem.reason === undefined)
                 spacing: 12
                 BusyIndicator {
                     running: visible

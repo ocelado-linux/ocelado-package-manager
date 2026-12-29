@@ -56,7 +56,13 @@ fn run() -> Result<(), String> {
             };
             let plain = ask(false)?;
             let detailed = if plain.contains("<solvable") { ask(true)? } else { String::new() };
-            print(&search::merge(&plain, &detailed, &words))
+            let found = search::merge(&plain, &detailed, &words);
+            // "Nothing found" must not hide that there was nowhere to look
+            let errors = ozyp_core::xml::errors(&plain);
+            if found.is_empty() && !errors.is_empty() {
+                return Err(errors);
+            }
+            print(&found)
         }
         ("info", [name]) => {
             if !validate::package_name(name) {

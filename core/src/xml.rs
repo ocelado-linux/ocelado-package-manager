@@ -62,6 +62,13 @@ pub fn nodes(xml: &str) -> Vec<Node> {
     out
 }
 
+/// What zypper reported as an error. It skips a repository it cannot read
+/// and goes on, as if that repository had nothing.
+pub fn errors(xml: &str) -> String {
+    let texts: Vec<String> = messages(xml).into_iter().filter(|(kind, _)| kind == "error").map(|(_, t)| t.trim().to_string()).collect();
+    texts.join("\n")
+}
+
 /// Text of every `<tag type="…">` element, with the type.
 pub fn messages(xml: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
