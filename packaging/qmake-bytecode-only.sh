@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ocelado Package build helper: make CXX-Qt compile QML to bytecode only.
+# OZyp build helper: make CXX-Qt compile QML to bytecode only.
 #
 # CXX-Qt always runs qmlcachegen with ahead-of-time compilation to C++.
 # That C++ calls Qt's private QML API (QQmlPrivate::AOTCompiledContext,

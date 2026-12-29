@@ -1,5 +1,5 @@
 //! Changes to the system. Runs as root through pkexec and asks for the
-//! password (polkit action org.ocelado.package.manage). Only these:
+//! password (polkit action org.ocelado.ozyp.manage). Only these:
 //!
 //!   apply --plan ID [--confirmed] --install NAME... --remove NAME...
 //!   rollback NUMBER                 start that snapshot from the next boot
@@ -10,11 +10,11 @@
 //! again here, as root: it must be the one the user saw, and it can never
 //! remove what the system needs to boot or update.
 
-use ocelado_package_core::errors::exit;
-use ocelado_package_core::plan::{Cart, Kind, Plan, Simulation};
-use ocelado_package_core::snapshots::Entry;
-use ocelado_package_core::{Status, validate};
-use ocelado_package_helper::*;
+use ozyp_core::errors::exit;
+use ozyp_core::plan::{Cart, Kind, Plan, Simulation};
+use ozyp_core::snapshots::Entry;
+use ozyp_core::{Status, validate};
+use ozyp_helper::*;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use std::os::fd::AsRawFd;
@@ -149,7 +149,7 @@ fn apply(p: &Paths, status: &Status, cart: &Cart, seen: &str, confirmed: bool) -
     if code != 0 {
         return Err((code, format!("ocelado-update: exit code {code}")));
     }
-    let after = ocelado_package_helper::status(p).map_err(usage)?;
+    let after = ozyp_helper::status(p).map_err(usage)?;
     if after.default == status.default {
         return Err((exit::DISCARDED, "there is no new snapshot".into()));
     }
@@ -277,7 +277,7 @@ mod tests {
 
     #[test]
     fn key_urls() {
-        let root = std::env::temp_dir().join(format!("ocelado-package-keys-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ozyp-keys-{}", std::process::id()));
         let dir = root.join("etc/zypp/repos.d");
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("a.repo"), "[games]\nname=openSUSE Games\nbaseurl=https://x.org/games/\ngpgkey=https://x.org/k.key\n[plain]\nbaseurl=https://x.org/p/\n[bad]\nbaseurl=http://x.org/p/\n[var]\nbaseurl=https://x.org/$releasever/\n").unwrap();

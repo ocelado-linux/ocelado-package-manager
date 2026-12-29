@@ -1,6 +1,6 @@
 pragma Singleton
 import QtQuick
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // The app's sections, in navigation order.
 QtObject {

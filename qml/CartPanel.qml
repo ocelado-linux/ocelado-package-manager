@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // The cart beside the search (desktop layout).
 Rectangle {

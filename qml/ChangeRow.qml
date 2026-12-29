@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // One line of the summary. The ones the user chose can be taken out.
 AbstractButton {

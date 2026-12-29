@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Notice inside a page: icon, title, text and buttons. tone: "amber", "blue"
 Rectangle {

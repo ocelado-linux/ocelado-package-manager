@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Scrollable page with a title and description. Children are laid out in a
 // column below the header.

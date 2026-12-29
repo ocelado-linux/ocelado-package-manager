@@ -26,7 +26,7 @@ new=\$((default + 1)); mkdir -p $work/snapshots/\$new
 cp -a $work/snapshots/\$base/snapshot $work/snapshots/\$new/
 root=$work/snapshots/\$new/snapshot
 zypper --root \$root --no-gpg-checks --quiet refresh >/dev/null 2>&1
-[ -n "\$OCELADO_PACKAGE_SLOW" ] && sleep "\$OCELADO_PACKAGE_SLOW"
+[ -n "\$OZYP_SLOW" ] && sleep "\$OZYP_SLOW"
 zypper --root \$root --no-gpg-checks install -y --auto-agree-with-product-licenses --allow-unsigned-rpm "\$@" 2>&1 || { rm -rf $work/snapshots/\$new; exit 1; }
 [ -e $work/discard ] && { echo "Discarding snapshot \$new."; exit 0; }
 echo "New default snapshot is #\$new (/.snapshots/\$new/snapshot)."
@@ -42,8 +42,8 @@ done
 echo ',{"number":900,"active":false,"default":false,"date":"d","description":"timeline","cleanup":"timeline","userdata":null}]}'
 S
 chmod +x bin/*
-export OCELADO_PACKAGE_UPDATE="$update" OCELADO_PACKAGE_TU="$work/bin/transactional-update" OCELADO_PACKAGE_SNAPPER="$work/bin/snapper" \
-    OCELADO_PACKAGE_SNAPSHOTS="$work/snapshots" OCELADO_PACKAGE_LOCK="$work/run/tu.pid" OCELADO_PACKAGE_RAW="$work/raw" OCELADO_PACKAGE_CACHE="$work/cache" \
-    OCELADO_PACKAGE_STATE="$work/state" OCELADO_PACKAGE_RUN="$work/run" OCELADO_PACKAGE_IDS="$work/ids" OCELADO_PACKAGE_AUTO="$work/auto" \
-    OCELADO_PACKAGE_PATH="$work/bin:/usr/sbin:/usr/bin:/sbin:/bin" OCELADO_PACKAGE_NOGPG=1
+export OZYP_UPDATE="$update" OZYP_TU="$work/bin/transactional-update" OZYP_SNAPPER="$work/bin/snapper" \
+    OZYP_SNAPSHOTS="$work/snapshots" OZYP_LOCK="$work/run/tu.pid" OZYP_RAW="$work/raw" OZYP_CACHE="$work/cache" \
+    OZYP_STATE="$work/state" OZYP_RUN="$work/run" OZYP_IDS="$work/ids" OZYP_AUTO="$work/auto" \
+    OZYP_PATH="$work/bin:/usr/sbin:/usr/bin:/sbin:/bin" OZYP_NOGPG=1
 }

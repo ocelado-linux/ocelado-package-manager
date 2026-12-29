@@ -25,7 +25,7 @@ pub fn spawn(send: impl Fn(&'static str) + Send + 'static) {
         let mut gilrs = match Gilrs::new() {
             Ok(g) => g,
             Err(e) => {
-                eprintln!("ocelado-package: sin mandos ({e})");
+                eprintln!("ozyp: sin mandos ({e})");
                 return;
             }
         };

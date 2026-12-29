@@ -1,6 +1,6 @@
 pragma Singleton
 import QtQuick
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // What the user wants to install and remove. Nothing happens until the
 // summary is confirmed.

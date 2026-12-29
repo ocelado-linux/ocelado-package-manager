@@ -1,10 +1,10 @@
 [package]
-name = "ocelado-package-core"
+name = "ozyp-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "zypper and snapper parsing and safety rules of Ocelado Package"
+description = "zypper and snapper parsing and safety rules of OZyp"
 
 [dependencies]
 quick-xml = "0.38"

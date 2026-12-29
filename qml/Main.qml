@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 ApplicationWindow {
     id: win
@@ -14,7 +14,7 @@ ApplicationWindow {
     minimumHeight: 560
     visible: true
     visibility: Backend.handheld ? Window.FullScreen : Window.AutomaticVisibility
-    title: "Ocelado Package"
+    title: "OZyp"
     color: Theme.window
 
     function go(id) {
@@ -158,7 +158,7 @@ ApplicationWindow {
                         qsTr("Si cierras, la operación sigue sola hasta el final, pero no verás cómo acaba."),
                         qsTr("Cerrar"), true, function () { Qt.quit() })
         else if (ask)
-            confirm.ask(qsTr("¿Cerrar Ocelado Package?"), Cart.count > 0 ? qsTr("Se vacía el carrito.") : "",
+            confirm.ask(qsTr("¿Cerrar OZyp?"), Cart.count > 0 ? qsTr("Se vacía el carrito.") : "",
                         qsTr("Cerrar"), false, function () { Qt.quit() })
         else
             Qt.quit()
@@ -241,8 +241,8 @@ ApplicationWindow {
 
     Component.onCompleted: if (Backend.devCart !== "") Cart.load(Backend.devCart)
 
-    // Development screenshots (OCELADO_PACKAGE_SCREENSHOT). "wait" in
-    // OCELADO_PACKAGE_NAV gives the helpers time to answer.
+    // Development screenshots (OZYP_SCREENSHOT). "wait" in
+    // OZYP_NAV gives the helpers time to answer.
     Timer {
         id: dev
         property var steps: Backend.devNav === "" ? [] : Backend.devNav.split(",")

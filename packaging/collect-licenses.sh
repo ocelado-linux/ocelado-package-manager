@@ -7,6 +7,11 @@ set -e
 out="$1"
 : > "$out"
 missing=
+# cargo vendor may put the version in the folder names (it does on OBS)
+for apache in vendor/serde/LICENSE-APACHE vendor/serde-[0-9]*/LICENSE-APACHE; do
+    [ -f "$apache" ] && break
+done
+[ -f "$apache" ] || { echo "no text of the Apache licence in vendor/" >&2; exit 1; }
 cargo tree --workspace --offline --locked --edges normal,no-proc-macro --target x86_64-unknown-linux-gnu \
     --prefix none --format '{p}|{l}' | sed 's/ (\*)$//' | grep -v -e '(/' -e '^|*$' | sort -u > "$out.list"
 while IFS='|' read -r package license; do
@@ -27,7 +32,7 @@ while IFS='|' read -r package license; do
     # same for everyone
     if [ -z "$found" ]; then
         case "$license" in
-            *Apache-2.0*) printf '\nNo licence file in the crate; used under Apache-2.0:\n\n' >> "$out"; cat vendor/serde/LICENSE-APACHE >> "$out" ;;
+            *Apache-2.0*) printf '\nNo licence file in the crate; used under Apache-2.0:\n\n' >> "$out"; cat "$apache" >> "$out" ;;
             *) missing="$missing $name" ;;
         esac
     fi

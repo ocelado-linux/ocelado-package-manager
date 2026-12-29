@@ -19,7 +19,7 @@ jobs:
         shell: bash
     env:
       OBS_PROJECT: home:Luthenis:ogc-handheld
-      OBS_PACKAGE: ocelado-package
+      OBS_PACKAGE: ozyp
       OBS_API: https://api.opensuse.org
     steps:
       - name: Install osc and the source services
@@ -56,7 +56,7 @@ jobs:
           if ! osc meta pkg "$OBS_PROJECT" "$OBS_PACKAGE" >/dev/null 2>&1; then
             cat > /tmp/meta.xml <<META
           <package name="${OBS_PACKAGE}" project="${OBS_PROJECT}">
-            <title>ocelado-package: graphical package manager for Ocelado Linux</title>
+            <title>ozyp: graphical package manager for Ocelado Linux</title>
             <description>Graphical package manager for Ocelado Linux: installs and removes RPM packages through ocelado-update, with a summary before anything changes and an easy way back. Sources: https://github.com/ocelado-linux/ocelado-package-manager</description>
           </package>
           META
@@ -71,7 +71,7 @@ jobs:
         run: |
           osc checkout "$OBS_PROJECT" "$OBS_PACKAGE" -o obs
           cd obs
-          cp ../packaging/ocelado-package.spec ../packaging/_service .
+          cp ../packaging/ozyp.spec ../packaging/_service .
           sed -i "s|<param name=\"url\">[^<]*</param>|<param name=\"url\">https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git</param>|" _service
           # Build exactly the pushed tag; main when started by hand
           if [ "$GITHUB_REF_TYPE" = tag ]; then
@@ -97,4 +97,4 @@ jobs:
           ls -l
           osc addremove
           osc status
-          osc commit -m "ocelado-package $(sed -n 's/^Version: *//p' ocelado-package.spec) (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})"
+          osc commit -m "ozyp $(sed -n 's/^Version: *//p' ozyp.spec) (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})"

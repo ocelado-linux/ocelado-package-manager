@@ -1,13 +1,13 @@
 [package]
-name = "ocelado-package-helper"
+name = "ozyp-helper"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Root helpers of Ocelado Package, run through pkexec"
+description = "Root helpers of OZyp, run through pkexec"
 
 [dependencies]
-ocelado-package-core = { path = "../core" }
+ozyp-core = { path = "../core" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 libc = "0.2"

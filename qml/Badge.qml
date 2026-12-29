@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Small pill label. tone: "green", "blue", "neutral", "amber".
 Rectangle {

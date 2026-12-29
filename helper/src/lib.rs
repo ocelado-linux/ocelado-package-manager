@@ -1,8 +1,8 @@
 //! Shared by the two root helpers. Commands run directly, never through a
 //! shell, with a clean environment and absolute system paths.
 
-use ocelado_package_core::plan::{Cart, Simulation};
-use ocelado_package_core::{Status, plan, snapshots, validate};
+use ozyp_core::plan::{Cart, Simulation};
+use ozyp_core::{Status, plan, snapshots, validate};
 use std::ffi::CString;
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
@@ -30,7 +30,7 @@ pub struct Paths {
 
 fn path(var: &str, default: &str) -> PathBuf {
     #[cfg(feature = "testing")]
-    if let Some(p) = std::env::var_os(format!("OCELADO_PACKAGE_{var}")) {
+    if let Some(p) = std::env::var_os(format!("OZYP_{var}")) {
         return p.into();
     }
     let _ = var;
@@ -47,9 +47,9 @@ impl Paths {
             snapshots: path("SNAPSHOTS", "/.snapshots"),
             update_lock: path("LOCK", "/run/transactional-update.pid"),
             raw_cache: path("RAW", "/var/cache/zypp/raw"),
-            cache: path("CACHE", "/var/cache/ocelado-package"),
-            state: path("STATE", "/var/lib/ocelado-package"),
-            run: path("RUN", "/run/ocelado-package"),
+            cache: path("CACHE", "/var/cache/ozyp"),
+            state: path("STATE", "/var/lib/ozyp"),
+            run: path("RUN", "/run/ozyp"),
         }
     }
 
@@ -83,11 +83,11 @@ pub fn command(program: &Path) -> Command {
         .env("LC_ALL", "C.UTF-8")
         .stdin(Stdio::null());
     #[cfg(feature = "testing")]
-    if let Some(p) = std::env::var_os("OCELADO_PACKAGE_PATH") {
+    if let Some(p) = std::env::var_os("OZYP_PATH") {
         c.env("PATH", p);
     }
     #[cfg(feature = "testing")]
-    for (k, v) in std::env::vars_os().filter(|(k, _)| k.as_bytes().starts_with(b"OCELADO_PACKAGE_")) {
+    for (k, v) in std::env::vars_os().filter(|(k, _)| k.as_bytes().starts_with(b"OZYP_")) {
         c.env(k, v);
     }
     c
@@ -110,7 +110,7 @@ fn snapshot_id(text: &str) -> Option<u64> {
 /// (booted, next) in the tests, where there is no btrfs.
 fn fake_ids() -> Option<(u64, u64)> {
     #[cfg(feature = "testing")]
-    if let Some(text) = std::env::var_os("OCELADO_PACKAGE_IDS").and_then(|f| fs::read_to_string(f).ok()) {
+    if let Some(text) = std::env::var_os("OZYP_IDS").and_then(|f| fs::read_to_string(f).ok()) {
         let (a, b) = text.trim().split_once(',')?;
         return Some((a.parse().ok()?, b.parse().ok()?));
     }
@@ -183,7 +183,7 @@ pub fn zypper(p: &Paths, root: &Path) -> Result<Command, String> {
     c.arg("--solv-cache-dir").arg(p.cache.join("solv"));
     c.arg("--pkg-cache-dir").arg(p.cache.join("packages"));
     #[cfg(feature = "testing")]
-    if std::env::var_os("OCELADO_PACKAGE_NOGPG").is_some() {
+    if std::env::var_os("OZYP_NOGPG").is_some() {
         c.arg("--no-gpg-checks");
     }
     Ok(c)
@@ -277,7 +277,7 @@ pub fn list_snapshots(p: &Paths) -> Result<Vec<snapshots::Snapshot>, String> {
 
 pub fn require_root() -> Result<(), String> {
     #[cfg(feature = "testing")]
-    if std::env::var_os("OCELADO_PACKAGE_ANYUSER").is_some() {
+    if std::env::var_os("OZYP_ANYUSER").is_some() {
         return Ok(());
     }
     // SAFETY: no preconditions

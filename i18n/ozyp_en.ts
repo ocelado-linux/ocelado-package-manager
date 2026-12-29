@@ -695,7 +695,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="161"/>
-        <source>¿Cerrar Ocelado Package?</source>
+        <source>¿Cerrar OZyp?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

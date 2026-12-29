@@ -7,7 +7,7 @@ mod system;
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
 
 const USAGE: &str = "\
-Uso: ocelado-package [opciones]
+Uso: ozyp [opciones]
 
   --handheld         Fuerza la interfaz para mando (pantalla completa).
   --desktop          Fuerza la interfaz de escritorio.
@@ -42,7 +42,7 @@ fn main() {
     // password.
     let edition = system::Edition::detect(&system::OsRelease::load(), &system::Device::load());
     if system::in_game_mode() {
-        eprintln!("ocelado-package: solo funciona en el modo escritorio");
+        eprintln!("ozyp: solo funciona en el modo escritorio");
         std::process::exit(1);
     }
     start.handheld = force_handheld.unwrap_or_else(|| edition.has_game_mode());
@@ -58,15 +58,15 @@ fn main() {
 
     let mut app = QGuiApplication::new();
     if let Some(mut app) = app.as_mut() {
-        app.as_mut().set_application_name(&QString::from("ocelado-package"));
+        app.as_mut().set_application_name(&QString::from("ozyp"));
         app.as_mut().set_organization_name(&QString::from("ocelado-linux"));
     }
-    bridge::qobject::set_desktop_file_name(&QString::from("ocelado-package"));
-    bridge::qobject::install_translation(&QString::from("/usr/share/ocelado-package/translations"));
+    bridge::qobject::set_desktop_file_name(&QString::from("ozyp"));
+    bridge::qobject::install_translation(&QString::from("/usr/share/ozyp/translations"));
     bridge::qobject::install_pad_key_filter();
     let mut engine = QQmlApplicationEngine::new();
     if let Some(engine) = engine.as_mut() {
-        engine.load(&QUrl::from("qrc:/qt/qml/org/ocelado/package/qml/Main.qml"));
+        engine.load(&QUrl::from("qrc:/qt/qml/org/ocelado/ozyp/qml/Main.qml"));
     }
     if let Some(app) = app.as_mut() {
         app.exec();

@@ -15,7 +15,7 @@ pub struct Entry {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Origin {
-    /// Made with Ocelado Package: `installed` and `removed` say what.
+    /// Made with OZyp: `installed` and `removed` say what.
     Packages,
     /// Any other transactional-update run: updates, mostly.
     Update,

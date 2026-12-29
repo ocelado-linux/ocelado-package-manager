@@ -9,7 +9,7 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/ocelado-linux/ocelado-package-manager"
 
 [package]
-name = "ocelado-package"
+name = "ozyp"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -17,7 +17,7 @@ repository.workspace = true
 description = "Graphical package manager for Ocelado Linux"
 
 [dependencies]
-ocelado-package-core = { path = "core" }
+ozyp-core = { path = "core" }
 cxx = "1.0.205"
 cxx-qt = "0.10.0"
 cxx-qt-lib = { version = "0.10.0", features = ["qt_full"] }

@@ -1,22 +1,22 @@
 //! Runs the root helpers through pkexec. The interface never runs as root;
 //! polkit decides whether a password is asked (see data/*.policy).
 
-use ocelado_package_core::errors::{self, Failure};
+use ozyp_core::errors::{self, Failure};
 use serde::de::DeserializeOwned;
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 /// Read-only, no password.
-const QUERY: &str = "ocelado-package-query";
+const QUERY: &str = "ozyp-query";
 /// Changes the system, asks for the password.
-const HELPER: &str = "ocelado-package-helper";
+const HELPER: &str = "ozyp-helper";
 
 fn helper(name: &str) -> Command {
     // For development; pkexec still needs a policy for that path
-    let dir = std::env::var_os("OCELADO_PACKAGE_LIBEXEC")
+    let dir = std::env::var_os("OZYP_LIBEXEC")
         .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("/usr/libexec/ocelado-package"));
+        .unwrap_or_else(|| PathBuf::from("/usr/libexec/ozyp"));
     let mut c = Command::new("pkexec");
     c.arg(dir.join(name)).stdin(Stdio::null());
     c
@@ -66,7 +66,7 @@ pub fn change(args: &[String], mut line: impl FnMut(&str)) -> Result<(), Failure
 /// transactional-update running for someone else. Read without root, as it
 /// is checked every few seconds.
 pub fn system_busy() -> bool {
-    let lock = std::env::var("OCELADO_PACKAGE_LOCK").unwrap_or_else(|_| "/run/transactional-update.pid".into());
+    let lock = std::env::var("OZYP_LOCK").unwrap_or_else(|_| "/run/transactional-update.pid".into());
     std::fs::read_to_string(lock)
         .ok()
         .and_then(|s| s.lines().next()?.trim().parse::<u32>().ok())

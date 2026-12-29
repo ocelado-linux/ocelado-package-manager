@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Desktop navigation: logo, sections and the changes waiting for a reboot.
 Rectangle {
@@ -37,7 +37,7 @@ Rectangle {
             ColumnLayout {
                 spacing: 0
                 Label {
-                    text: "Ocelado Package"
+                    text: "OZyp"
                     color: Theme.text
                     font.pixelSize: 16
                     font.weight: Font.Bold

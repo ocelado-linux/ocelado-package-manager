@@ -1,11 +1,11 @@
 #
-# spec file for package ocelado-package
+# spec file for package ozyp
 #
 # Built on OBS from the git sources: see _service (tar_scm + cargo_vendor).
 #
 
 
-Name:           ocelado-package
+Name:           ozyp
 Version:        0.1.0
 Release:        0
 Summary:        Graphical package manager for Ocelado Linux
@@ -55,7 +55,7 @@ Recommends:     flatpak
 ExclusiveArch:  x86_64
 
 %description
-Ocelado Package finds, installs and removes RPM packages on Ocelado Linux,
+OZyp finds, installs and removes RPM packages on Ocelado Linux,
 an immutable distribution. Everything chosen is applied at once in a new
 snapshot with ocelado-update, after a summary of what changes, and can be
 undone. It has a desktop layout and one driven by a controller.
@@ -78,9 +78,9 @@ fi
 
 %install
 install -Dm0755 target/release/%{name} %{buildroot}%{_bindir}/%{name}
-install -Dm0755 target/release/ocelado-package-query %{buildroot}%{_libexecdir}/%{name}/ocelado-package-query
-install -Dm0755 target/release/ocelado-package-helper %{buildroot}%{_libexecdir}/%{name}/ocelado-package-helper
-install -Dm0644 data/org.ocelado.package.policy %{buildroot}%{_datadir}/polkit-1/actions/org.ocelado.package.policy
+install -Dm0755 target/release/ozyp-query %{buildroot}%{_libexecdir}/%{name}/ozyp-query
+install -Dm0755 target/release/ozyp-helper %{buildroot}%{_libexecdir}/%{name}/ozyp-helper
+install -Dm0644 data/org.ocelado.ozyp.policy %{buildroot}%{_datadir}/polkit-1/actions/org.ocelado.ozyp.policy
 install -Dm0644 data/%{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 
 %check
@@ -89,7 +89,7 @@ export RUSTFLAGS="%{build_rustflags} -C link-arg=-fuse-ld=lld"
 cargo test --offline --release --locked --workspace
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 # the root helpers must not take paths from the environment (test builds do)
-if grep -l OCELADO_PACKAGE_ %{buildroot}%{_libexecdir}/%{name}/*; then
+if grep -l OZYP_ %{buildroot}%{_libexecdir}/%{name}/*; then
     echo "ERROR: helpers built with the feature \"testing\"" >&2
     exit 1
 fi
@@ -99,9 +99,9 @@ fi
 %doc README.md
 %{_bindir}/%{name}
 %dir %{_libexecdir}/%{name}
-%{_libexecdir}/%{name}/ocelado-package-query
-%{_libexecdir}/%{name}/ocelado-package-helper
-%{_datadir}/polkit-1/actions/org.ocelado.package.policy
+%{_libexecdir}/%{name}/ozyp-query
+%{_libexecdir}/%{name}/ozyp-helper
+%{_datadir}/polkit-1/actions/org.ocelado.ozyp.policy
 %{_datadir}/applications/%{name}.desktop
 
 %changelog

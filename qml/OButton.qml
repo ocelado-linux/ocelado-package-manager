@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Button in the Ocelado style. kind: "primary", "secondary" or "warning".
 Button {

@@ -29,7 +29,7 @@ pub struct Failure {
     pub detail: String,
 }
 
-/// Exit codes of ocelado-package-helper, away from those of zypper,
+/// Exit codes of ozyp-helper, away from those of zypper,
 /// transactional-update and pkexec.
 pub mod exit {
     pub const BUSY: i32 = 40;

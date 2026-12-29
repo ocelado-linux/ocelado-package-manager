@@ -12,20 +12,20 @@
 #include <chrono>
 #include <cstdint>
 
-// Wayland app_id / window icon: must match ocelado-package.desktop
+// Wayland app_id / window icon: must match ozyp.desktop
 inline void setDesktopFileName(const QString &name)
 {
     QGuiApplication::setDesktopFileName(name);
 }
 
 // The texts in the code are Spanish. A translation is a file named
-// ocelado-package_<language>.qm in `dir`; without one, Spanish stays.
+// ozyp_<language>.qm in `dir`; without one, Spanish stays.
 inline void installTranslation(const QString &dir)
 {
     if (QLocale().language() == QLocale::Spanish)
         return;
     static QTranslator translator;
-    if (translator.load(QLocale(), QStringLiteral("ocelado-package"), QStringLiteral("_"), dir))
+    if (translator.load(QLocale(), QStringLiteral("ozyp"), QStringLiteral("_"), dir))
         QCoreApplication::installTranslator(&translator);
 }
 

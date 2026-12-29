@@ -3,15 +3,15 @@
 # real app, helpers, zypper and ocelado-update; nothing touches the system.
 # Needs the same as zypper.sh.
 #
-#   tests/demo.sh /path/to/ocelado-update [ocelado-package options]
+#   tests/demo.sh /path/to/ocelado-update [ozyp options]
 #   DEMO_DIR=/var/tmp/x keeps the sandbox between runs
 set -uo pipefail
 cd "$(dirname "$0")/.."
 here="$PWD"
 update="$(realpath "${1:?path to ocelado-update}")"; shift
-cargo build -q -p ocelado-package-helper --features testing || exit 1
+cargo build -q -p ozyp-helper --features testing || exit 1
 QMAKE="${QMAKE:-qmake6}" cargo build -q || exit 1
-work="${DEMO_DIR:-$(mktemp -d /var/tmp/ocelado-package-demo.XXXXXX)}"
+work="${DEMO_DIR:-$(mktemp -d /var/tmp/ozyp-demo.XXXXXX)}"
 [ -n "${DEMO_DIR:-}" ] || trap 'rm -rf "$work"' EXIT
 mkdir -p "$work"; cd "$work"
 install -m 0755 "$update" ocelado-update; update="$work/ocelado-update"
@@ -63,5 +63,5 @@ stubs "$work" "$first"
 printf '#!/bin/bash\n[ -n "${DEMO_PKEXEC:-}" ] && exit "$DEMO_PKEXEC"\nexec "$@"\n' > bin/pkexec
 printf '#!/bin/sh\ncase "$1" in remote-ls) echo org.kde.kdenlive; echo org.shotcut.Shotcut;; info) exit 1;; *) sleep 1;; esac\n' > bin/flatpak
 chmod +x bin/pkexec bin/flatpak
-export PATH="$work/bin:$PATH" OCELADO_PACKAGE_LIBEXEC="$here/target/debug"
-"$here/target/debug/ocelado-package" "$@"
+export PATH="$work/bin:$PATH" OZYP_LIBEXEC="$here/target/debug"
+"$here/target/debug/ozyp" "$@"

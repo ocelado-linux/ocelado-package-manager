@@ -1,6 +1,6 @@
 pragma Singleton
 import QtQuick
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Colours and sizes shared by both layouts. `handheld` scales everything for
 // a 1280×800 screen used with a controller.
@@ -33,8 +33,8 @@ QtObject {
     readonly property color amberText: "#f3e3c4"
     readonly property color danger: "#f09aa6"
 
-    readonly property url logo: "qrc:/qt/qml/org/ocelado/package/qml/assets/ocelado-logo.svg"
-    readonly property url logoSmall: "qrc:/qt/qml/org/ocelado/package/qml/assets/ocelado-logo-small.svg"
+    readonly property url logo: "qrc:/qt/qml/org/ocelado/ozyp/qml/assets/ocelado-logo.svg"
+    readonly property url logoSmall: "qrc:/qt/qml/org/ocelado/ozyp/qml/assets/ocelado-logo-small.svg"
 
     // Sizes
     readonly property int fontSmall: handheld ? 15 : 13

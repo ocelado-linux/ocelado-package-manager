@@ -9,9 +9,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 here="$PWD"
 update="$(realpath "${1:?path to ocelado-update}")"
-cargo build -q -p ocelado-package-helper --features testing || exit 1
+cargo build -q -p ozyp-helper --features testing || exit 1
 bin="$PWD/target/debug"
-work="$(mktemp -d /var/tmp/ocelado-package-test.XXXXXX)"
+work="$(mktemp -d /var/tmp/ozyp-test.XXXXXX)"
 trap 'umount "$work/snapshots/41/snapshot" 2>/dev/null; rm -rf "$work"' EXIT
 cd "$work"
 mkdir -p repo specs bin snapshots/41 run cache raw state
@@ -44,8 +44,8 @@ mount --bind "$first" "$first" && mount -o remount,ro,bind "$first" || exit 1
 
 . "$here/tests/stubs.sh"
 stubs "$work" "$first"
-q() { "$bin/ocelado-package-query" "$@" 2>&1; }
-h() { "$bin/ocelado-package-helper" "$@" 2>&1; }
+q() { "$bin/ozyp-query" "$@" 2>&1; }
+h() { "$bin/ozyp-helper" "$@" 2>&1; }
 id_of() { q simulate "$@" | jq -r .id; }
 
 echo "# search"
@@ -106,7 +106,7 @@ h discard >/dev/null; is "discard" "$(cat ids)" 41,41
 touch discard; h apply --plan "$(id_of --install extra)" --install extra >/dev/null; is "discarded snapshot is noticed" $? 44
 
 echo "# keys"
-unset OCELADO_PACKAGE_NOGPG
+unset OZYP_NOGPG
 export GNUPGHOME="$work/gpg"; mkdir -m 700 "$GNUPGHOME"
 gpg --batch --quiet --passphrase '' --quick-gen-key "Prueba <prueba@example.org>" rsa2048 sign never 2>/dev/null
 fpr="$(gpg --with-colons --list-keys | awk -F: '/^fpr/{print $10; exit}')"

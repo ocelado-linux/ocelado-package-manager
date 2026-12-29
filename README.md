@@ -1,6 +1,6 @@
-# ocelado-package
+# OZyp
 
-Graphical package manager for [Ocelado Linux](https://ocelado-linux.github.io/),
+Ocelado + zypper: the graphical package manager of [Ocelado Linux](https://ocelado-linux.github.io/),
 an immutable distribution based on openSUSE Tumbleweed. It finds, installs
 and removes RPM packages, all in one go, with a summary before anything
 changes and an easy way back. Flatpaks stay in Discover; when a package is
@@ -28,7 +28,7 @@ in Spanish, ready to translate (`make translations`, `i18n/`).
   [`core/src/essential.rs`](core/src/essential.rs).
 - "Undo" lists installations, updates and rollbacks, not snapper's hourly
   snapshots. What each installation did is in
-  `/var/lib/ocelado-package/history.jsonl`.
+  `/var/lib/ozyp/history.jsonl`.
 
 More in [`docs/design.md`](docs/design.md).
 
@@ -37,8 +37,8 @@ More in [`docs/design.md`](docs/design.md).
 | Folder | What | Runs as |
 |---|---|---|
 | `core/` | zypper and snapper parsing, safety rules, validation | – |
-| `helper/` | `ocelado-package-query`: read only, no password | root (pkexec) |
-| | `ocelado-package-helper`: `apply`, `rollback`, `discard`, `trust-key`; password | root (pkexec) |
+| `helper/` | `ozyp-query`: read only, no password | root (pkexec) |
+| | `ozyp-helper`: `apply`, `rollback`, `discard`, `trust-key`; password | root (pkexec) |
 | `src/`, `qml/` | interface | user |
 
 The helpers take fixed commands and validated names, and never use a shell.
@@ -57,9 +57,9 @@ make demo          # the whole app on made-up packages (root)
 `UPDATE=/path/to/ocelado-update` tells the last two where it is (by default
 in a checkout of `ocelado-packages` beside this one).
 
-`OCELADO_PACKAGE_SCREENSHOT=/tmp/shot.png` saves a screenshot and quits,
-`OCELADO_PACKAGE_NAV=wait3,down,accept` replays controller actions first and
-`OCELADO_PACKAGE_CART='{"install":["mpv"],"remove":[]}'` fills the cart.
+`OZYP_SCREENSHOT=/tmp/shot.png` saves a screenshot and quits,
+`OZYP_NAV=wait3,down,accept` replays controller actions first and
+`OZYP_CART='{"install":["mpv"],"remove":[]}'` fills the cart.
 Arrow keys, Enter and Esc act like the d-pad, A and B; Ctrl+PgUp/PgDown like
 L1/R1.
 
@@ -67,7 +67,7 @@ L1/R1.
 
 [`packaging/`](packaging), as in ocelado-hello: pushing a tag (`v0.1.0`) or
 running *Publish to OBS* by hand sends it to
-`home:Luthenis:ogc-handheld/ocelado-package`. Needs the `OBS_USER` and
+`home:Luthenis:ogc-handheld/ozyp`. Needs the `OBS_USER` and
 `OBS_PASSWORD` secrets.
 
 ## License

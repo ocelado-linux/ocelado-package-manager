@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Handheld navigation: section tabs switched with L1/R1. The tabs take no
 // focus so the d-pad stays inside the page.
@@ -51,7 +51,7 @@ Rectangle {
         }
         Label {
             visible: bar.width > 1000
-            text: "Ocelado Package"
+            text: "OZyp"
             color: Theme.text
             font.pixelSize: 20
             font.weight: Font.Bold

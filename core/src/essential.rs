@@ -42,14 +42,11 @@ const CONFIRM: &[&str] = &[
 
 const CONFIRM_PREFIXES: &[&str] = &["ocelado-", "patterns-", "plasma6-", "kwin6", "kernel-firmware", "deckifier-", "gamescope", "jupiter-"];
 
-/// Ocelado Package can be removed like any other app.
-const FREE: &[&str] = &["ocelado-package"];
-
 pub fn level(name: &str) -> Level {
     let starts = |list: &[&str]| list.iter().any(|p| name.starts_with(p));
     // Translations, sources and headers of these are never essential
     let accessory = ["-lang", "-devel", "-doc", "-debuginfo", "-debugsource"].iter().any(|s| name.ends_with(s));
-    if FREE.contains(&name) || accessory {
+    if accessory {
         Level::None
     } else if BLOCKED.contains(&name) || starts(BLOCKED_PREFIXES) {
         Level::Blocked
@@ -72,7 +69,7 @@ mod tests {
         for n in ["plasma6-desktop", "patterns-ogc-handheld-desktop", "ocelado-hello", "kwin6", "kernel-firmware-amdgpu", "sddm-qt6"] {
             assert_eq!(level(n), Level::Confirm, "{n}");
         }
-        for n in ["kdenlive", "ocelado-package", "systemd-lang", "kernel-default-devel", "kwin6-lang", "vlc", "steamtinkerlaunch", "pipewire-libjack", "kernel-macros"] {
+        for n in ["kdenlive", "ozyp", "systemd-lang", "kernel-default-devel", "kwin6-lang", "vlc", "steamtinkerlaunch", "pipewire-libjack", "kernel-macros"] {
             assert_eq!(level(n), Level::None, "{n}");
         }
     }

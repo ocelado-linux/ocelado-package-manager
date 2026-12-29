@@ -9,10 +9,10 @@ use std::sync::OnceLock;
 
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
-use ocelado_package_core::errors::{Failure, Reason};
-use ocelado_package_core::plan::{self, Cart, Simulation, Solution};
-use ocelado_package_core::progress::Progress;
-use ocelado_package_core::{Status, search};
+use ozyp_core::errors::{Failure, Reason};
+use ozyp_core::plan::{self, Cart, Simulation, Solution};
+use ozyp_core::progress::Progress;
+use ozyp_core::{Status, search};
 use serde_json::{Value, json};
 
 use crate::{flathub, gamepad, privileged};
@@ -76,7 +76,7 @@ pub mod qobject {
         #[qproperty(QString, result_json)]
         #[qproperty(QString, flathub_installing)]
         // Development: screenshot after start-up, gamepad actions before it
-        // and a cart to begin with (OCELADO_PACKAGE_SCREENSHOT, _NAV, _CART)
+        // and a cart to begin with (OZYP_SCREENSHOT, _NAV, _CART)
         #[qproperty(QString, screenshot_path)]
         #[qproperty(QString, dev_nav)]
         #[qproperty(QString, dev_cart)]
@@ -216,7 +216,7 @@ impl cxx_qt::Initialize for qobject::Backend {
         for set in [Self::set_problem_json, Self::set_details_json, Self::set_simulation_json, Self::set_progress_json, Self::set_result_json] {
             set(self.as_mut(), qs("{}"));
         }
-        let env = |name: &str| qs(std::env::var(format!("OCELADO_PACKAGE_{name}")).unwrap_or_default());
+        let env = |name: &str| qs(std::env::var(format!("OZYP_{name}")).unwrap_or_default());
         self.as_mut().set_screenshot_path(env("SCREENSHOT"));
         self.as_mut().set_dev_nav(env("NAV"));
         self.as_mut().set_dev_cart(env("CART"));
@@ -312,7 +312,7 @@ impl qobject::Backend {
         self.as_mut().rust_mut().search_id += 1;
         let id = self.search_id;
         self.as_mut().set_searched(qs(&query));
-        if ocelado_package_core::validate::search_words(&query).is_none() {
+        if ozyp_core::validate::search_words(&query).is_none() {
             self.as_mut().set_searching(false);
             self.set_results_json(qs("[]"));
             return;
@@ -368,7 +368,7 @@ impl qobject::Backend {
 
     pub fn load_installed(self: Pin<&mut Self>) {
         self.spawn(
-            || privileged::query::<Vec<ocelado_package_core::Installed>>(&["installed"]),
+            || privileged::query::<Vec<ozyp_core::Installed>>(&["installed"]),
             |mut obj, result| match result {
                 Ok(list) => {
                     obj.as_mut().set_installed_json(to_json(&list));
@@ -381,7 +381,7 @@ impl qobject::Backend {
 
     pub fn load_snapshots(self: Pin<&mut Self>) {
         self.spawn(
-            || privileged::query::<Vec<ocelado_package_core::snapshots::Snapshot>>(&["snapshots"]),
+            || privileged::query::<Vec<ozyp_core::snapshots::Snapshot>>(&["snapshots"]),
             |mut obj, result| match result {
                 Ok(list) => {
                     obj.as_mut().set_snapshots_json(to_json(&list));
@@ -511,7 +511,7 @@ impl qobject::Backend {
         let dir = output("xdg-user-dir", "DOWNLOAD").or_else(|| std::env::var("HOME").ok());
         let Some(dir) = dir else { return QString::default() };
         let time = output("date", "+%Y%m%d-%H%M%S").unwrap_or_default();
-        let file = format!("{dir}/ocelado-package-{time}.log");
+        let file = format!("{dir}/ozyp-{time}.log");
         match std::fs::write(&file, self.log().to_string()) {
             Ok(()) => qs(file),
             Err(_) => QString::default(),

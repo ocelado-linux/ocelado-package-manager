@@ -1,12 +1,12 @@
 <services>
   <!-- Run on your machine before committing to OBS (OBS builds without
        network):  osc service manualrun
-       Produces ocelado-package-<version>.tar.zst, vendor.tar.zst and sets
+       Produces ozyp-<version>.tar.zst, vendor.tar.zst and sets
        Version in the spec from the latest tag (v0.1.0 → 0.1.0+git<n>.<hash>). -->
   <service name="tar_scm" mode="manual">
     <param name="url">https://github.com/ocelado-linux/ocelado-package-manager.git</param>
     <param name="scm">git</param>
-    <param name="filename">ocelado-package</param>
+    <param name="filename">ozyp</param>
     <param name="revision">main</param>
     <param name="versionformat">@PARENT_TAG@+git@TAG_OFFSET@.%h</param>
     <param name="versionrewrite-pattern">v(.*)</param>

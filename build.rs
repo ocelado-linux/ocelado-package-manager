@@ -56,7 +56,7 @@ fn main() {
         .map(|f| QmlFile::from(*f))
         .chain(QML_SINGLETONS.iter().map(|f| QmlFile::from(*f).singleton(true)));
 
-    CxxQtBuilder::new_qml_module(QmlModule::new("org.ocelado.package").qml_files(files))
+    CxxQtBuilder::new_qml_module(QmlModule::new("org.ocelado.ozyp").qml_files(files))
         .qt_module("Quick")
         .qrc_resources(["qml/assets/ocelado-logo.svg", "qml/assets/ocelado-logo-small.svg"])
         .qrc_resources(QResources::new().resource(

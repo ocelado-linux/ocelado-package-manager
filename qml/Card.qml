@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // Rounded panel; children go into a ColumnLayout.
 Rectangle {

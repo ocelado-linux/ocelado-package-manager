@@ -8,7 +8,7 @@
 
   <!-- Read only: search, installed packages, snapshots, dry runs, and
        downloading repository data. No password for the user at the device. -->
-  <action id="org.ocelado.package.query">
+  <action id="org.ocelado.ozyp.query">
     <description>Read the packages and snapshots of the system</description>
     <description xml:lang="es">Leer los paquetes y las instantáneas del sistema</description>
     <message>Authentication is required to read the packages of the system</message>
@@ -18,12 +18,12 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/ocelado-package/ocelado-package-query</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/ozyp/ozyp-query</annotate>
   </action>
 
   <!-- Install, remove, go back and trust repository keys: asks for the
        password and remembers it for a few minutes. -->
-  <action id="org.ocelado.package.manage">
+  <action id="org.ocelado.ozyp.manage">
     <description>Install and remove packages</description>
     <description xml:lang="es">Instalar y quitar paquetes</description>
     <message>Authentication is required to change the packages of the system</message>
@@ -33,6 +33,6 @@
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>auth_admin_keep</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/ocelado-package/ocelado-package-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/ozyp/ozyp-helper</annotate>
   </action>
 </policyconfig>

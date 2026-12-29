@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Ocelado Package
+Name=OZyp
 GenericName=Package manager
 GenericName[es]=Gestor de paquetes
 Comment=Install and remove packages on Ocelado Linux
 Comment[es]=Instala y quita paquetes en Ocelado Linux
-Exec=ocelado-package
+Exec=ozyp
 Icon=system-software-install
 Terminal=false
 Categories=System;PackageManager;

@@ -1,6 +1,6 @@
 //! Read-only questions that need root: the snapshots folder is closed to
 //! users and zypper only simulates as root. Runs through pkexec without a
-//! password (polkit action org.ocelado.package.query).
+//! password (polkit action org.ocelado.ozyp.query).
 //!
 //!   status                          running and next snapshot
 //!   snapshots                       installations, updates and rollbacks
@@ -10,8 +10,8 @@
 //!   simulate --install ... --remove ...
 //!   refresh                         download repository data, list new keys
 
-use ocelado_package_core::{Installed, InstalledState, essential, keys, search, validate};
-use ocelado_package_helper::*;
+use ozyp_core::{Installed, InstalledState, essential, keys, search, validate};
+use ozyp_helper::*;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 use std::process::ExitCode;
@@ -19,7 +19,7 @@ use std::process::ExitCode;
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
-        Err(e) => fail("ocelado-package-query", &e),
+        Err(e) => fail("ozyp-query", &e),
     }
 }
 
@@ -79,7 +79,7 @@ fn run() -> Result<(), String> {
                 .map_err(|e| format!("zypper: {e}"))?;
             let text = stdout_of(&out);
             let code = out.status.code().unwrap_or(-1);
-            let error = (code != 0).then(|| ocelado_package_core::errors::classify(&text, code));
+            let error = (code != 0).then(|| ozyp_core::errors::classify(&text, code));
             print(&serde_json::json!({ "keys": keys::parse(&text), "error": error }))
         }
         _ => Err("unknown command".into()),
@@ -122,7 +122,7 @@ fn rpm_list(root: &Path) -> Result<Packages, String> {
         .collect())
 }
 
-fn installed(p: &Paths, status: &ocelado_package_core::Status) -> Result<Vec<Installed>, String> {
+fn installed(p: &Paths, status: &ozyp_core::Status) -> Result<Vec<Installed>, String> {
     let next = rpm_list(&p.snapshot_root(status.default))?;
     let now = if status.pending { rpm_list(&p.snapshot_root(status.booted))? } else { next.clone() };
     // zypper's list of what it installed only as a dependency

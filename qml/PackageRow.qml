@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import org.ocelado.package
+import org.ocelado.ozyp
 
 // A package in a list. With a controller A does the main action and the
 // details are shown beside the list; with a mouse the row opens in place.

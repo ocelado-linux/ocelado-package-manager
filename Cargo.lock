@@ -496,7 +496,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ocelado-package"
+name = "ozyp"
 version = "0.1.0"
 dependencies = [
  "cxx",
@@ -504,14 +504,14 @@ dependencies = [
  "cxx-qt-build",
  "cxx-qt-lib",
  "gilrs",
- "ocelado-package-core",
+ "ozyp-core",
  "qt-build-utils",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "ocelado-package-core"
+name = "ozyp-core"
 version = "0.1.0"
 dependencies = [
  "quick-xml",
@@ -520,11 +520,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "ocelado-package-helper"
+name = "ozyp-helper"
 version = "0.1.0"
 dependencies = [
  "libc",
- "ocelado-package-core",
+ "ozyp-core",
  "serde",
  "serde_json",
 ]
