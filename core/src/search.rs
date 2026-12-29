@@ -15,6 +15,13 @@ pub struct Found {
     pub essential: crate::essential::Level,
 }
 
+/// The packages found, and why some may be missing.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Answer {
+    pub found: Vec<Found>,
+    pub error: Option<crate::errors::Failure>,
+}
+
 const MAX: usize = 200;
 
 fn solvables(output: &str) -> Vec<HashMap<String, String>> {
@@ -152,6 +159,14 @@ fn paragraphs(lines: &[String]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn noise_before_the_list() {
+        for noise in ["", "a & b\n", "a & b && c &\n", "<message type=\"info\">x < y & z</message>\n", "Error: <foo\n"] {
+            let xml = format!("<?xml version='1.0'?><stream>{noise}<solvable-list><solvable status=\"installed\" name=\"kde\" kind=\"package\"/></solvable-list></stream>");
+            assert_eq!(merge(&xml, "", &["kde".into()]).len(), 1, "{noise:?}");
+        }
+    }
 
     #[test]
     fn merges_and_ranks() {

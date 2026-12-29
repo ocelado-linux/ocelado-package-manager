@@ -38,8 +38,9 @@ fn run() -> Result<(), String> {
             let root = p.next_root(&status);
             let ask = |detailed: bool| -> Result<String, String> {
                 let mut c = zypper(&p, &root)?;
-                // summaries in the user's language when the repository has them
-                if let Some(lang) = user_language() {
+                // summaries in the user's language when the repository has
+                // them; the other one in English, to understand its errors
+                if let Some(lang) = user_language().filter(|_| !detailed) {
                     c.env("LC_ALL", lang);
                 }
                 c.args(["--no-refresh", "search", "--type", "package", "--search-descriptions"]);
@@ -54,15 +55,22 @@ fn run() -> Result<(), String> {
                     code => Err(format!("zypper search: {code:?}\n{}", stdout_of(&out))),
                 }
             };
-            let plain = ask(false)?;
-            let detailed = if plain.contains("<solvable") { ask(true)? } else { String::new() };
+            let detailed = ask(true)?;
+            let plain = if detailed.contains("<solvable ") { ask(false)? } else { String::new() };
             let found = search::merge(&plain, &detailed, &words);
-            // "Nothing found" must not hide that there was nowhere to look
-            let errors = ozyp_core::xml::errors(&plain);
-            if found.is_empty() && !errors.is_empty() {
-                return Err(errors);
+            if found.is_empty() && !plain.is_empty() {
+                return Err(format!("cannot understand zypper: {}", plain.chars().take(500).collect::<String>()));
             }
-            print(&found)
+            // "Nothing found" must not hide that there was nowhere to look
+            let errors = ozyp_core::xml::errors(&detailed);
+            let error = errors.lines().next().map(|first| {
+                let mut failure = ozyp_core::errors::classify(&errors, 0);
+                if failure.detail.is_empty() {
+                    failure.detail = first.to_string();
+                }
+                failure
+            });
+            print(&search::Answer { found, error })
         }
         ("info", [name]) => {
             if !validate::package_name(name) {

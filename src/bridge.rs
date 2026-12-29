@@ -320,14 +320,19 @@ impl qobject::Backend {
         }
         self.as_mut().set_searching(true);
         self.spawn(
-            move || privileged::query::<Vec<search::Found>>(&["search", &query]),
+            move || privileged::query::<search::Answer>(&["search", &query]),
             move |mut obj, result| {
                 if obj.search_id != id {
                     return;
                 }
                 obj.as_mut().set_searching(false);
                 match result {
-                    Ok(found) => obj.set_results_json(to_json(&found)),
+                    Ok(answer) => {
+                        obj.as_mut().set_results_json(to_json(&answer.found));
+                        if answer.error.is_some() {
+                            obj.note(answer.error.as_ref());
+                        }
+                    }
                     Err(e) => {
                         obj.as_mut().set_results_json(qs("[]"));
                         obj.note(Some(&e));

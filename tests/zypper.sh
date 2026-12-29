@@ -51,10 +51,11 @@ id_of() { q simulate "$@" | jq -r .id; }
 echo "# search"
 out="$(q refresh)"; has "refresh without keys" "$out" '"keys":[]'
 out="$(q search app)"
+is "no error when all is well" "$(jq -c .error <<<"$out")" null; out="$(jq -c .found <<<"$out")"
 is "search finds" "$(jq -r '[.[].name]|join(" ")' <<<"$out")" "appa appb bootapp"
 is "installed is marked" "$(jq -r '.[]|select(.name=="appa").installed' <<<"$out")" true
 is "summary and version" "$(jq -r '.[]|select(.name=="appb")|.summary+" "+.version+" "+.repo' <<<"$out")" "The appb package 1 prueba"
-is "search without results" "$(q search zzzzz)" "[]"
+is "search without results" "$(q search zzzzz)" '{"found":[],"error":null}'
 is "flathub ids" "$(q info flat | jq -r '.app_ids|join(" ")')" "org.example.Flat"
 is "installed by the user" "$(q installed | jq -r '[.[]|select(.by_user).name]|join(" ")')" "appa bootapp needsold plasma6-desktop"
 
@@ -93,7 +94,7 @@ is "pending" "$(q status | jq -c .)" '{"booted":41,"default":42,"pending":true,"
 
 echo "# with changes waiting for a reboot"
 is "installed compares both" "$(q installed | jq -r '[.[]|select(.state!="current")|.name+":"+.state]|join(" ")')" "appa:leaving appb:arriving"
-is "search looks at the next one" "$(q search app | jq -r '[.[]|select(.installed).name]|join(" ")')" "appb bootapp"
+is "search looks at the next one" "$(q search app | jq -r '[.found[]|select(.installed).name]|join(" ")')" "appb bootapp"
 : > calls
 h apply --plan "$(id_of --install extra)" --install extra >/dev/null; is "second apply" $? 0
 has "builds on the pending one" "$(cat calls)" "tu --continue --non-interactive pkg install"
@@ -107,9 +108,11 @@ touch discard; h apply --plan "$(id_of --install extra)" --install extra >/dev/n
 
 echo "# unreadable repository"
 umount "$first"; zypper --root "$first" rr prueba firmado >/dev/null 2>&1; zypper --root "$first" ar "dir://$work/gone" gone >/dev/null; rm -rf "$first"/var/*
-out="$(q search app)"; is "an unreadable repository is an error, not an empty list" $? 2
-has "and says why" "$out" "Valid metadata not found"
-zypper --root "$first" rr gone >/dev/null; zypper --root "$first" ar "dir://$work/repo" prueba >/dev/null; mount --bind "$first" "$first"
+out="$(q search app | jq -c '[.error.reason,(.error.detail|length>0),(.found|length)]')"; is "an unreadable repository is reported, and the installed packages shown" "$out" '["network",true,2]'
+is "also when nothing matches" "$(q search zzzzz | jq -r .error.reason)" network
+zypper --root "$first" rr gone >/dev/null; rm -rf "$first"/var/*
+has "no repositories at all" "$(q search zzzzz | jq -r .error.detail)" "No repositories defined"
+zypper --root "$first" ar "dir://$work/repo" prueba >/dev/null; mount --bind "$first" "$first"
 
 echo "# keys"
 unset OZYP_NOGPG

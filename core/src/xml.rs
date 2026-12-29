@@ -30,6 +30,7 @@ pub fn nodes(xml: &str) -> Vec<Node> {
     let mut reader = Reader::from_str(xml);
     reader.config_mut().check_end_names = false;
     let mut out = Vec::new();
+    let mut last_error = None;
     loop {
         match reader.read_event() {
             Ok(Event::Start(e)) => out.push(open(&e)),
@@ -55,7 +56,10 @@ pub fn nodes(xml: &str) -> Vec<Node> {
                 };
                 out.push(Node::Text(text));
             }
-            Ok(Event::Eof) | Err(_) => break,
+            Ok(Event::Eof) => break,
+            // A loose "&" in one of those messages: carry on after it
+            Err(_) if last_error != Some(reader.buffer_position()) => last_error = Some(reader.buffer_position()),
+            Err(_) => break,
             Ok(_) => {}
         }
     }
@@ -63,9 +67,11 @@ pub fn nodes(xml: &str) -> Vec<Node> {
 }
 
 /// What zypper reported as an error. It skips a repository it cannot read
-/// and goes on, as if that repository had nothing.
+/// and goes on, as if that repository had nothing; with no repositories at
+/// all it only warns.
 pub fn errors(xml: &str) -> String {
-    let texts: Vec<String> = messages(xml).into_iter().filter(|(kind, _)| kind == "error").map(|(_, t)| t.trim().to_string()).collect();
+    let bad = |kind: &str, text: &str| kind == "error" || text.contains("No repositories defined");
+    let texts: Vec<String> = messages(xml).into_iter().filter(|(k, t)| bad(k, t)).map(|(_, t)| t.trim().to_string()).collect();
     texts.join("\n")
 }
 
