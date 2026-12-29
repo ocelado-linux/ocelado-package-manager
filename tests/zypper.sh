@@ -12,7 +12,7 @@ update="$(realpath "${1:?path to ocelado-update}")"
 cargo build -q -p ocelado-package-helper --features testing || exit 1
 bin="$PWD/target/debug"
 work="$(mktemp -d /var/tmp/ocelado-package-test.XXXXXX)"
-trap 'rm -rf "$work"' EXIT
+trap 'umount "$work/snapshots/41/snapshot" 2>/dev/null; rm -rf "$work"' EXIT
 cd "$work"
 mkdir -p repo specs bin snapshots/41 run cache raw state
 install -m 0755 "$update" ocelado-update; update="$work/ocelado-update"
@@ -38,6 +38,9 @@ first="$work/snapshots/41/snapshot"; mkdir -p "$first"
 zypper --root "$first" ar "dir://$work/repo" prueba >/dev/null
 zypper --root "$first" --no-gpg-checks -n in --allow-unsigned-rpm appa needsold bootapp plasma6-desktop >/dev/null 2>&1
 echo 41,41 > ids
+# Like a real snapshot: read-only, with nothing in /var
+mv "$first/var/lib/zypp/AutoInstalled" auto; rm -rf "$first"/var/*
+mount --bind "$first" "$first" && mount -o remount,ro,bind "$first" || exit 1
 
 . "$here/tests/stubs.sh"
 stubs "$work" "$first"
@@ -105,8 +108,9 @@ export GNUPGHOME="$work/gpg"; mkdir -m 700 "$GNUPGHOME"
 gpg --batch --quiet --passphrase '' --quick-gen-key "Prueba <prueba@example.org>" rsa2048 sign never 2>/dev/null
 fpr="$(gpg --with-colons --list-keys | awk -F: '/^fpr/{print $10; exit}')"
 cp -r repo signed; gpg --batch --yes --armor --detach-sign signed/repodata/repomd.xml; gpg --armor --export > signed/repodata/repomd.xml.key
-zypper --root "$first" rr prueba >/dev/null
+umount "$first"; zypper --root "$first" rr prueba >/dev/null
 zypper --root "$first" ar "dir://$work/signed" firmado >/dev/null
+rm -rf "$first"/var/*; mount --bind "$first" "$first" && mount -o remount,ro,bind "$first"
 out="$(q refresh)"
 is "unknown key is reported" "$(jq -r '.keys[0].fingerprint' <<<"$out")" "$fpr"
 is "repository of the key" "$(jq -r '.keys[0].repo' <<<"$out")" firmado

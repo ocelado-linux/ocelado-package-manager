@@ -44,6 +44,6 @@ S
 chmod +x bin/*
 export OCELADO_PACKAGE_UPDATE="$update" OCELADO_PACKAGE_TU="$work/bin/transactional-update" OCELADO_PACKAGE_SNAPPER="$work/bin/snapper" \
     OCELADO_PACKAGE_SNAPSHOTS="$work/snapshots" OCELADO_PACKAGE_LOCK="$work/run/tu.pid" OCELADO_PACKAGE_RAW="$work/raw" OCELADO_PACKAGE_CACHE="$work/cache" \
-    OCELADO_PACKAGE_STATE="$work/state" OCELADO_PACKAGE_RUN="$work/run" OCELADO_PACKAGE_IDS="$work/ids" OCELADO_PACKAGE_AUTO="$first/var/lib/zypp/AutoInstalled" \
+    OCELADO_PACKAGE_STATE="$work/state" OCELADO_PACKAGE_RUN="$work/run" OCELADO_PACKAGE_IDS="$work/ids" OCELADO_PACKAGE_AUTO="$work/auto" \
     OCELADO_PACKAGE_PATH="$work/bin:/usr/sbin:/usr/bin:/sbin:/bin" OCELADO_PACKAGE_NOGPG=1
 }

@@ -54,6 +54,7 @@ if [ ! -e ids ]; then
         transactional-update ocelado-hello patterns-ogc-handheld-desktop >/dev/null 2>&1
     zypper --root "$first" rr old >/dev/null
     mk oss libplacebo 7.351 "GPU video rendering library"; createrepo_c -q oss
+    mv "$first/var/lib/zypp/AutoInstalled" auto; rm -rf "$first"/var/*
     echo 41,41 > ids
 fi
 . "$here/tests/stubs.sh"

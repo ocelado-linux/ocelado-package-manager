@@ -6,6 +6,7 @@ use ocelado_package_core::{Status, plan, snapshots, validate};
 use std::ffi::CString;
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Output, Stdio};
 
@@ -145,6 +146,26 @@ pub fn update_running(p: &Paths) -> bool {
         .is_some_and(|pid| pid > 0 && unsafe { libc::kill(pid, 0) } == 0)
 }
 
+/// Gives the command, and nobody else, an empty writable /var inside
+/// `root`. Snapshots are read-only and their /var is an empty folder (the
+/// real one is a separate subvolume), and zypper insists on creating
+/// var/cache/zypp there. It is a tmpfs in a mount namespace of its own: it
+/// disappears with the command. ocelado-update must never run like this.
+fn private_var(c: &mut Command, root: &Path) -> Result<(), String> {
+    let var = CString::new(root.join("var").as_os_str().as_bytes()).map_err(|e| e.to_string())?;
+    // SAFETY: between fork and exec it only makes system calls, with
+    // strings prepared beforehand
+    unsafe {
+        c.pre_exec(move || {
+            let check = |r: i32| if r == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) };
+            check(libc::unshare(libc::CLONE_NEWNS))?;
+            check(libc::mount(c"none".as_ptr(), c"/".as_ptr(), std::ptr::null(), libc::MS_REC | libc::MS_PRIVATE, std::ptr::null()))?;
+            check(libc::mount(c"tmpfs".as_ptr(), var.as_ptr(), c"tmpfs".as_ptr(), libc::MS_NOSUID | libc::MS_NODEV, c"mode=0755".as_ptr().cast()))
+        });
+    }
+    Ok(())
+}
+
 /// zypper reading the next snapshot. With another root it works on
 /// transactional systems, and with its own lock and caches it neither
 /// writes to the (read-only) snapshot nor waits for the system's zypper,
@@ -156,6 +177,7 @@ pub fn zypper(p: &Paths, root: &Path) -> Result<Command, String> {
     }
     let mut c = command(&p.zypper);
     c.env("ZYPP_LOCKFILE_ROOT", &lock).env("ZYPP_LOCK_TIMEOUT", "120");
+    private_var(&mut c, root)?;
     c.arg("--xmlout").arg("--root").arg(root);
     c.arg("--raw-cache-dir").arg(&p.raw_cache);
     c.arg("--solv-cache-dir").arg(p.cache.join("solv"));

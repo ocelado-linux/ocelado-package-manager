@@ -4,8 +4,9 @@
        Produces ocelado-package-<version>.tar.zst, vendor.tar.zst and sets
        Version in the spec from the latest tag (v0.1.0 → 0.1.0+git<n>.<hash>). -->
   <service name="tar_scm" mode="manual">
-    <param name="url">https://github.com/ocelado-linux/ocelado-package.git</param>
+    <param name="url">https://github.com/ocelado-linux/ocelado-package-manager.git</param>
     <param name="scm">git</param>
+    <param name="filename">ocelado-package</param>
     <param name="revision">main</param>
     <param name="versionformat">@PARENT_TAG@+git@TAG_OFFSET@.%h</param>
     <param name="versionrewrite-pattern">v(.*)</param>
@@ -18,7 +19,7 @@
   <!-- update=false: keep the Cargo.lock of the repository, the spec builds
        with it locked -->
   <service name="cargo_vendor" mode="manual">
-    <param name="src">ocelado-package</param>
+    <param name="src">ocelado-package-manager</param>
     <param name="compression">zst</param>
     <param name="update">false</param>
   </service>

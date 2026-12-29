@@ -11,7 +11,7 @@ Release:        0
 Summary:        Graphical package manager for Ocelado Linux
 # The app is GPL-3.0-or-later; the rest are the Rust libraries built into it
 License:        GPL-3.0-or-later AND (Apache-2.0 OR MIT) AND ISC AND MIT AND Zlib
-URL:            https://github.com/ocelado-linux/ocelado-package
+URL:            https://github.com/ocelado-linux/ocelado-package-manager
 # the services write Version and name the file after it
 Source0:        %{name}-%{version}.tar.zst
 Source1:        vendor.tar.zst
@@ -35,13 +35,13 @@ BuildRequires:  pkgconfig(Qt6QuickControls2)
 BuildRequires:  pkgconfig(libudev)
 # every change goes through it
 Requires:       %{_bindir}/ocelado-update
+Requires:       %{_bindir}/pkexec
 # root helpers
 Requires:       btrfsprogs
 Requires:       curl
 Requires:       gpg2
 # SVG logo (imageformats/libqsvg.so)
 Requires:       libQt6Svg6
-Requires:       pkexec
 Requires:       polkit
 # QML modules used at runtime (QtQuick, Controls, Layouts, Shapes)
 Requires:       qt6-declarative-imports
@@ -89,7 +89,10 @@ export RUSTFLAGS="%{build_rustflags} -C link-arg=-fuse-ld=lld"
 cargo test --offline --release --locked --workspace
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 # the root helpers must not take paths from the environment (test builds do)
-! grep -q OCELADO_PACKAGE_ %{buildroot}%{_libexecdir}/%{name}/*
+if grep -l OCELADO_PACKAGE_ %{buildroot}%{_libexecdir}/%{name}/*; then
+    echo "ERROR: helpers built with the feature \"testing\"" >&2
+    exit 1
+fi
 
 %files
 %license LICENSE THIRD-PARTY-LICENSES.txt

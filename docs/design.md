@@ -13,6 +13,7 @@ would both have to be replaced.
 | Install and remove at once | `pkg install --name -- a -b` | One snapshot. `~b` is silently ignored by zypper. Without `--name` zypper may install another package that provides that name |
 | Which system is read | The default snapshot, `zypper --root /.snapshots/N/snapshot` | It is what the new snapshot is built on, and zypper refuses to work on `/` of a transactional system |
 | Read-only snapshot | Own lock (`ZYPP_LOCKFILE_ROOT`) and own solver cache; downloads shared with the system | The solver cache holds the installed packages of *that* snapshot |
+| zypper needs a writable /var in that root | A private tmpfs over `/var` of the snapshot, in a mount namespace only zypper is in | It creates `var/cache/zypp` even when told to use other folders, and a snapshot's `/var` is empty and read-only |
 | Summary | `--dry-run --xmlout`, computed again by the root helper before applying | What is confirmed is what is done |
 | Another operation running | The helper checks transactional-update's lock **before** calling ocelado-update | ocelado-update merges the system extensions back even when transactional-update refuses to start; in the middle of a background update that would spoil it |
 | Repository keys | Full fingerprint shown; the key is downloaded again over https and imported only if it matches, with `ocelado-update run rpm --import` | Trusted keys live in the snapshot |

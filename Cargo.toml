@@ -6,7 +6,7 @@ resolver = "3"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/ocelado-linux/ocelado-package"
+repository = "https://github.com/ocelado-linux/ocelado-package-manager"
 
 [package]
 name = "ocelado-package"

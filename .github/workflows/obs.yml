@@ -57,7 +57,7 @@ jobs:
             cat > /tmp/meta.xml <<META
           <package name="${OBS_PACKAGE}" project="${OBS_PROJECT}">
             <title>ocelado-package: graphical package manager for Ocelado Linux</title>
-            <description>Graphical package manager for Ocelado Linux: installs and removes RPM packages through ocelado-update, with a summary before anything changes and an easy way back. Sources: https://github.com/ocelado-linux/ocelado-package</description>
+            <description>Graphical package manager for Ocelado Linux: installs and removes RPM packages through ocelado-update, with a summary before anything changes and an easy way back. Sources: https://github.com/ocelado-linux/ocelado-package-manager</description>
           </package>
           META
             osc meta pkg "$OBS_PROJECT" "$OBS_PACKAGE" -F /tmp/meta.xml
@@ -81,9 +81,9 @@ jobs:
           rm -f ./*.tar.zst ./*.tar ./*.obscpio ./*.obsinfo
           osc service manualrun
           # tar_scm leaves its git clone here (with the token in .git/config)
-          rm -rf ./ocelado-package/
+          rm -rf ./ocelado-package-manager/
           # Back to the public URL, and never send the token to OBS
-          sed -i "s|<param name=\"url\">[^<]*</param>|<param name=\"url\">https://github.com/ocelado-linux/ocelado-package.git</param>|" _service
+          sed -i "s|<param name=\"url\">[^<]*</param>|<param name=\"url\">https://github.com/ocelado-linux/ocelado-package-manager.git</param>|" _service
           if grep -rlF "$GITHUB_TOKEN" --exclude-dir=.osc . ; then
             echo "The token ended up in the files above; not committing" >&2
             exit 1
