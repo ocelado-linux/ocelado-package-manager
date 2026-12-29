@@ -33,6 +33,8 @@ pub struct Failure {
 /// transactional-update and pkexec.
 pub mod exit {
     pub const BUSY: i32 = 40;
+    /// ocelado-update (ocelado-release 1.66): another one is running.
+    pub const UPDATE_BUSY: i32 = 75;
     pub const BLOCKED: i32 = 41;
     pub const PLAN_CHANGED: i32 = 42;
     pub const SPACE: i32 = 43;
@@ -60,7 +62,7 @@ const PATTERNS: &[(Reason, &[&str])] = &[
 
 pub fn classify(log: &str, code: i32) -> Failure {
     let by_code = match code {
-        exit::BUSY | 7 => Some(Reason::Busy),
+        exit::BUSY | exit::UPDATE_BUSY | 7 => Some(Reason::Busy),
         exit::BLOCKED => Some(Reason::Blocked),
         exit::PLAN_CHANGED => Some(Reason::PlanChanged),
         exit::SPACE => Some(Reason::Space),
@@ -115,6 +117,9 @@ mod tests {
         assert_eq!(r("error: unpacking failed: cpio: write failed - No space left on device", 1), Reason::Space);
         assert_eq!(r("Signature verification failed for file 'repomd.xml'", 4), Reason::Key);
         assert_eq!(r("", 126), Reason::Cancelled);
+        for busy in [exit::BUSY, 75, 7] {
+            assert_eq!(r("", busy), Reason::Busy);
+        }
         assert_eq!(r("", exit::PLAN_CHANGED), Reason::PlanChanged);
         assert_eq!(r("something odd", 1), Reason::Unknown);
         let f = classify("a\n<message type=\"error\">Timeout exceeded when accessing &apos;x&apos;</message>", 4);

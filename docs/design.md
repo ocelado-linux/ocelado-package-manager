@@ -15,15 +15,13 @@ would both have to be replaced.
 | Read-only snapshot | Own lock (`ZYPP_LOCKFILE_ROOT`) and own solver cache; downloads shared with the system | The solver cache holds the installed packages of *that* snapshot |
 | zypper needs a writable /var in that root | A private tmpfs over `/var` of the snapshot, in a mount namespace only zypper is in | It creates `var/cache/zypp` even when told to use other folders, and a snapshot's `/var` is empty and read-only |
 | Summary | `--dry-run --xmlout`, computed again by the root helper before applying | What is confirmed is what is done |
-| Another operation running | The helper checks transactional-update's lock **before** calling ocelado-update | ocelado-update merges the system extensions back even when transactional-update refuses to start; in the middle of a background update that would spoil it |
+| Another operation running | The helper checks transactional-update's lock first, and exit code 75 of ocelado-update (its own lock, ocelado-release 1.66) also means busy | The first answers at once and covers a transactional-update started directly; the second leaves no gap between checking and starting |
 | Repository keys | Full fingerprint shown; the key is downloaded again over https and imported only if it matches, with `ocelado-update run rpm --import` | Trusted keys live in the snapshot |
 | Passwords | Reading: none. Changing: `auth_admin_keep` | |
 | Flathub | Exact AppStream or desktop id the package provides | A similar name could be another app |
 
 ## Known limits
 
-- Between checking the lock and transactional-update taking it there is a
-  short moment in which a background update could start.
 - "Not now" on an unknown key leaves the repository enabled: its packages do
   not show up, and `zypper dup` may refuse to run until the key is trusted or
   the repository removed.

@@ -84,11 +84,11 @@ fn run() -> Result<(), Stop> {
     }
 }
 
-/// One operation at a time. Checking transactional-update's lock before
-/// calling ocelado-update matters: ocelado-update takes the system
-/// extensions off /usr and puts them back at the end even when
-/// transactional-update refuses to start, and putting them back in the
-/// middle of a background update would spoil that update.
+/// One operation at a time. ocelado-update has its own lock and leaves with
+/// exit code 75 when another one is running; looking at
+/// transactional-update's lock first tells the user before working out the
+/// plan again, and also covers a transactional-update started without
+/// ocelado-update, and `rollback`, which does not go through it.
 fn begin(p: &Paths) -> Result<(File, Status), Stop> {
     fs::create_dir_all(&p.run).map_err(|e| usage(e.to_string()))?;
     let lock = File::create(p.run.join("lock")).map_err(|e| usage(e.to_string()))?;

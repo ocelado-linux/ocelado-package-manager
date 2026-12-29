@@ -77,6 +77,12 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             sed -i "s|<param name=\"revision\">main</param>|<param name=\"revision\">${GITHUB_REF_NAME}</param>|" _service
           fi
+          # Before the first tag the version comes from Cargo.toml; "~" sorts
+          # before the release itself
+          if ! git -c safe.directory='*' -C .. describe --tags >/dev/null 2>&1; then
+            version="$(sed -n 's/^version = "\(.*\)"/\1/p' ../Cargo.toml | head -n1)"
+            sed -i "s|<param name=\"versionformat\">[^<]*</param>|<param name=\"versionformat\">${version}~git%ct.%h</param>|" _service
+          fi
           # Drop the tarballs of the previous version
           rm -f ./*.tar.zst ./*.tar ./*.obscpio ./*.obsinfo
           osc service manualrun

@@ -81,6 +81,9 @@ h apply --plan x --install wantsnew >/dev/null; is "conflict is refused" $? 45
 echo $$ > run/tu.pid
 h apply --plan "$(id_of --install appb)" --install appb >/dev/null; is "busy: background update" $? 40
 is "busy in status" "$(q status | jq .busy)" true
+: > run/tu.pid
+plan="$(id_of --install appb)"
+( flock 9; h apply --plan "$plan" --install appb 9>&- >/dev/null ) 9>/run/ocelado-update.lock; is "busy: another ocelado-update" $? 75
 echo 99999999 > run/tu.pid; is "a stale lock is ignored" "$(q status | jq .busy)" false
 is "nothing was run so far" "$(cat calls)" ""
 out="$(h apply --plan "$(id_of --install appb --remove appa)" --install appb --remove appa)"; is "apply" $? 0
