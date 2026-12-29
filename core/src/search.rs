@@ -28,7 +28,9 @@ fn solvables(output: &str) -> Vec<HashMap<String, String>> {
     xml::nodes(output)
         .into_iter()
         .filter_map(|n| match n {
-            Node::Open(tag, attrs) if tag == "solvable" && attrs.get("kind").is_none_or(|k| k == "package") => Some(attrs),
+            // All are packages (search --type package). The kind cannot be
+            // checked: zypper translates it, "paquete" in Spanish.
+            Node::Open(tag, attrs) if tag == "solvable" => Some(attrs),
             _ => None,
         })
         .collect()
@@ -171,11 +173,10 @@ mod tests {
     #[test]
     fn merges_and_ranks() {
         let plain = r#"<stream><search-result version="0.0"><solvable-list>
-            <solvable status="not-installed" name="ffmpeg-8" summary="Video tools" kind="package"/>
+            <solvable status="not-installed" name="ffmpeg-8" summary="Video tools" kind="paquete"/>
             <solvable status="not-installed" name="kdenlive-lang" summary="Translations" kind="package"/>
             <solvable status="installed" name="kdenlive" summary="Non-linear &quot;video&quot; editor" kind="package"/>
             <solvable status="not-installed" name="kdenlive-debuginfo" summary="" kind="package"/>
-            <solvable status="not-installed" name="kde" summary="" kind="pattern"/>
             </solvable-list></search-result></stream>"#;
         let detailed = r#"<stream><solvable-list>
             <solvable status="other-version" name="kdenlive" kind="package" edition="25.12.1-1.1" arch="x86_64" repository="oss"/>
