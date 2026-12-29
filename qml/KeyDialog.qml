@@ -29,17 +29,17 @@ Popup {
     contentItem: ColumnLayout {
         spacing: 16
         TextLine {
-            text: qsTr("Un repositorio tiene una clave nueva")
+            text: qsTr("A repository has a new key")
             color: Theme.text
             font.pixelSize: Theme.handheld ? 26 : 22
             font.weight: Font.Bold
         }
-        TextLine { text: qsTr("La clave demuestra que los paquetes son de quien dicen ser. Ocelado aún no conoce esta.") }
+        TextLine { text: qsTr("The key proves that the packages come from who they say. Ocelado does not know this one yet.") }
         Card {
             Layout.fillWidth: true
             TextLine { text: dialog.key ? dialog.key.repo : ""; color: Theme.text; font.pixelSize: Theme.fontLarge; font.weight: Font.DemiBold }
             TextLine { text: dialog.key ? dialog.key.name : ""; textFormat: Text.PlainText; font.pixelSize: Theme.fontSmall }
-            TextLine { text: qsTr("Huella de la clave"); font.pixelSize: Theme.fontSmall }
+            TextLine { text: qsTr("Key fingerprint"); font.pixelSize: Theme.fontSmall }
             TextLine {
                 // In groups of four, as repositories publish it
                 text: dialog.fingerprint.replace(/(.{4})(?=.)/g, "$1 ")
@@ -47,19 +47,19 @@ Popup {
                 font.family: "monospace"
             }
         }
-        Banner { text: qsTr("Acéptala solo si has añadido tú el repositorio y su web publica esta misma huella. Se guarda en una instantánea nueva: hay que reiniciar.") }
+        Banner { text: qsTr("Accept it only if you added the repository yourself and its website publishes this same fingerprint. It is saved in a new snapshot: you need to restart.") }
         RowLayout {
             Layout.alignment: Qt.AlignRight
             spacing: 12
             OButton {
-                text: qsTr("Confiar en la clave")
+                text: qsTr("Trust the key")
                 enabled: !Backend.applying && !Backend.systemBusy
                 onClicked: {
                     dialog.close()
                     Backend.trustKey(dialog.key.repo, dialog.fingerprint)
                 }
             }
-            OButton { id: later; kind: "primary"; text: qsTr("Ahora no"); onClicked: dialog.close() }
+            OButton { id: later; kind: "primary"; text: qsTr("Not now"); onClicked: dialog.close() }
         }
     }
 }

@@ -5,8 +5,8 @@ import org.ocelado.ozyp
 
 PageBase {
     id: page
-    title: qsTr("Deshacer")
-    description: qsTr("Cada cambio guarda una instantánea del sistema. Tus archivos, juegos y apps Flatpak no se tocan.")
+    title: qsTr("Undo")
+    description: qsTr("Every change saves a snapshot of the system. Your files, games and Flatpak apps are not touched.")
 
     readonly property var snapshots: JSON.parse(Backend.snapshotsJson)
     readonly property var active: snapshots.find(function (s) { return s.active }) || null
@@ -20,9 +20,10 @@ PageBase {
         return isNaN(d) ? snap.date : d.toLocaleString(Qt.locale(), "d MMM, hh:mm")
     }
     function askRollback(snap) {
-        page.confirm(qsTr("¿Volver a la instantánea %1?").arg(snap.number),
-                     qsTr("El sistema arrancará como estaba el %1. Se pierden las instalaciones y actualizaciones posteriores. Después hay que reiniciar.").arg(date(snap)),
-                     qsTr("Volver a esta"), true, function () { Backend.rollback(snap.number); page.navigate("cart") })
+        page.confirm(qsTr("Go back to snapshot %1?").arg(snap.number),
+                     //: %1 is a date and time
+                     qsTr("The system will start as it was on %1. Later installations and updates are lost. You need to restart afterwards.").arg(date(snap)),
+                     qsTr("Go back to this one"), true, function () { Backend.rollback(snap.number); page.navigate("cart") })
     }
 
     Component.onCompleted: Backend.loadSnapshots()
@@ -31,34 +32,34 @@ PageBase {
         visible: Backend.pending && page.next !== null
         tone: "blue"
         iconPath: Icons.power
-        title: qsTr("Hay cambios que aún no usas")
-        text: page.next ? qsTr("La instantánea %1 entrará al reiniciar.").arg(page.next.number) + " " + Texts.snapshot(page.next) : ""
+        title: qsTr("There are changes you are not using yet")
+        text: page.next ? qsTr("Snapshot %1 will be used after restarting.").arg(page.next.number) + " " + Texts.snapshot(page.next) : ""
         OButton {
-            text: qsTr("Descartar")
+            text: qsTr("Discard")
             enabled: page.idle
-            onClicked: page.confirm(qsTr("¿Descartar los cambios pendientes?"),
-                                    qsTr("El sistema se queda como está ahora. También se pierde cualquier actualización que estuviera esperando al reinicio."),
-                                    qsTr("Descartar"), true, function () { Backend.discard(); page.navigate("cart") })
+            onClicked: page.confirm(qsTr("Discard the pending changes?"),
+                                    qsTr("The system stays as it is now. Any update that was waiting for a restart is lost too."),
+                                    qsTr("Discard"), true, function () { Backend.discard(); page.navigate("cart") })
         }
-        OButton { kind: "primary"; enabled: page.idle; text: qsTr("Reiniciar"); onClicked: Backend.reboot() }
+        OButton { kind: "primary"; enabled: page.idle; text: qsTr("Restart"); onClicked: Backend.reboot() }
     }
     Banner {
         visible: page.previous !== null
         iconPath: Icons.rollback
-        title: qsTr("¿Algo dejó de funcionar?")
-        text: page.previous ? qsTr("Vuelve a la %1, la anterior a la que usas ahora.").arg(page.previous.number) : ""
+        title: qsTr("Did something stop working?")
+        text: page.previous ? qsTr("Go back to %1, the one before the one you are using now.").arg(page.previous.number) : ""
         OButton {
             kind: "warning"
             enabled: page.idle
-            text: page.previous ? qsTr("Volver a la %1").arg(page.previous.number) : ""
+            text: page.previous ? qsTr("Go back to %1").arg(page.previous.number) : ""
             onClicked: page.askRollback(page.previous)
         }
     }
 
-    SectionLabel { text: qsTr("Instantáneas") }
+    SectionLabel { text: qsTr("Snapshots") }
     TextLine {
         visible: page.snapshots.length === 0
-        text: Backend.snapshotsLoaded ? qsTr("Todavía no hay ninguna.") : qsTr("Leyendo las instantáneas…")
+        text: Backend.snapshotsLoaded ? qsTr("There are none yet.") : qsTr("Reading the snapshots…")
     }
     Repeater {
         model: page.snapshots.slice(0, 12)
@@ -88,22 +89,22 @@ PageBase {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 3
-                    TextLine { text: qsTr("Instantánea %1").arg(entry.modelData.number); color: Theme.text; font.weight: Font.DemiBold }
+                    TextLine { text: qsTr("Snapshot %1").arg(entry.modelData.number); color: Theme.text; font.weight: Font.DemiBold }
                     TextLine { text: page.date(entry.modelData) + ". " + Texts.snapshot(entry.modelData); font.pixelSize: Theme.fontSmall }
                 }
-                Badge { visible: entry.modelData.active; tone: "green"; text: qsTr("En uso") }
-                Badge { visible: entry.modelData.default && !entry.modelData.active; tone: "blue"; text: qsTr("Al reiniciar") }
+                Badge { visible: entry.modelData.active; tone: "green"; text: qsTr("In use") }
+                Badge { visible: entry.modelData.default && !entry.modelData.active; tone: "blue"; text: qsTr("After restarting") }
                 OButton {
                     visible: !entry.modelData.active && !entry.modelData.default
                     enabled: page.idle
-                    text: qsTr("Volver a esta")
+                    text: qsTr("Go back to this one")
                     onClicked: page.askRollback(entry.modelData)
                 }
             }
         }
     }
     TextLine {
-        text: qsTr("También puedes elegir una instantánea en el menú de arranque al encender.")
+        text: qsTr("You can also choose a snapshot in the boot menu when turning on the device.")
         color: Theme.textFaint
         font.pixelSize: Theme.fontSmall
     }

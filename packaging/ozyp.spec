@@ -27,6 +27,8 @@ BuildRequires:  pkgconfig
 BuildRequires:  qt6-declarative-tools
 # edition 2024 and std::io::pipe
 BuildRequires:  rust >= 1.87
+# lupdate and lrelease
+BuildRequires:  cmake(Qt6LinguistTools)
 BuildRequires:  pkgconfig(Qt6Core)
 BuildRequires:  pkgconfig(Qt6Gui)
 BuildRequires:  pkgconfig(Qt6Qml)
@@ -69,6 +71,7 @@ undone. It has a desktop layout and one driven by a controller.
 export QMAKE="$(sh packaging/qmake-bytecode-only.sh %{_bindir}/qmake6 "$PWD/qt-bytecode-only")"
 export RUSTFLAGS="%{build_rustflags} -C link-arg=-fuse-ld=lld"
 cargo build --offline --release --locked --workspace
+%make_build qm
 sh packaging/collect-licenses.sh THIRD-PARTY-LICENSES.txt
 # fail here instead of on users' updates if private API comes back
 if objdump -T target/release/%{name} | grep 'PRIVATE_API'; then
@@ -82,11 +85,13 @@ install -Dm0755 target/release/ozyp-query %{buildroot}%{_libexecdir}/%{name}/ozy
 install -Dm0755 target/release/ozyp-helper %{buildroot}%{_libexecdir}/%{name}/ozyp-helper
 install -Dm0644 data/org.ocelado.ozyp.policy %{buildroot}%{_datadir}/polkit-1/actions/org.ocelado.ozyp.policy
 install -Dm0644 data/%{name}.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
+install -Dm0644 -t %{buildroot}%{_datadir}/%{name}/translations target/translations/*.qm
 
 %check
 export QMAKE="$PWD/qt-bytecode-only/qmake"
 export RUSTFLAGS="%{build_rustflags} -C link-arg=-fuse-ld=lld"
 cargo test --offline --release --locked --workspace
+tests/translations.sh
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 # the root helpers must not take paths from the environment (test builds do)
 if grep -l OZYP_ %{buildroot}%{_libexecdir}/%{name}/*; then
@@ -103,5 +108,9 @@ fi
 %{_libexecdir}/%{name}/ozyp-helper
 %{_datadir}/polkit-1/actions/org.ocelado.ozyp.policy
 %{_datadir}/applications/%{name}.desktop
+%dir %{_datadir}/%{name}
+%dir %{_datadir}/%{name}/translations
+%lang(en) %{_datadir}/%{name}/translations/%{name}_en.qm
+%lang(es) %{_datadir}/%{name}/translations/%{name}_es.qm
 
 %changelog

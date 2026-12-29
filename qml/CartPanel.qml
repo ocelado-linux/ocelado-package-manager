@@ -18,7 +18,7 @@ Rectangle {
         anchors.topMargin: 32
         spacing: 14
         Label {
-            text: qsTr("Carrito")
+            text: qsTr("Cart")
             color: Theme.text
             font.pixelSize: Theme.fontLarge
             font.weight: Font.DemiBold
@@ -36,15 +36,15 @@ Rectangle {
                 spacing: 6
                 TextLine {
                     visible: Cart.count === 0
-                    text: qsTr("Añade paquetes para instalarlos todos a la vez.")
+                    text: qsTr("Add packages to install them all at once.")
                     font.pixelSize: Theme.fontSmall
                 }
-                Group { title: qsTr("Instalar"); list: Cart.install; tint: Theme.accent }
-                Group { title: qsTr("Quitar"); list: Cart.remove; tint: Theme.amber }
+                Group { title: qsTr("Install"); list: Cart.install; tint: Theme.accent }
+                Group { title: qsTr("Remove"); list: Cart.remove; tint: Theme.amber }
             }
         }
         TextLine {
-            text: qsTr("Nada cambia hasta que revises el resumen y confirmes.")
+            text: qsTr("Nothing changes until you review the summary and confirm.")
             color: Theme.textFaint
             font.pixelSize: Theme.fontSmall
         }
@@ -52,13 +52,13 @@ Rectangle {
             Layout.fillWidth: true
             kind: "primary"
             enabled: Cart.count > 0
-            text: qsTr("Revisar cambios")
+            text: qsTr("Review changes")
             onClicked: panel.review()
         }
         OButton {
             Layout.fillWidth: true
             enabled: Cart.count > 0
-            text: qsTr("Vaciar")
+            text: qsTr("Empty")
             onClicked: Cart.clear()
         }
     }
@@ -108,7 +108,7 @@ Rectangle {
                     implicitWidth: 44
                     implicitHeight: 44
                     focusPolicy: Qt.StrongFocus
-                    Accessible.name: qsTr("Sacar %1 del carrito").arg(entry.modelData.name)
+                    Accessible.name: qsTr("Take %1 out of the cart").arg(entry.modelData.name)
                     onClicked: Cart.drop(entry.modelData.name)
                     Keys.onReturnPressed: clicked()
                     background: Rectangle {

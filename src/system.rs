@@ -61,12 +61,13 @@ impl Edition {
         matches!(self, Edition::SteamDeck | Edition::Handheld)
     }
 
-    pub fn display_name(self) -> &'static str {
+    /// qml/Texts.qml has the names
+    pub fn id(self) -> &'static str {
         match self {
-            Edition::SteamDeck => "Edición Steam Deck",
-            Edition::Handheld => "Edición Handheld",
-            Edition::Desktop => "Edición Desktop",
-            Edition::DesktopMinimal => "Edición Desktop Minimal",
+            Edition::SteamDeck => "steam_deck",
+            Edition::Handheld => "handheld",
+            Edition::Desktop => "desktop",
+            Edition::DesktopMinimal => "desktop_minimal",
         }
     }
 

@@ -25,16 +25,16 @@ PageBase {
     property bool showLog: true
     property bool showRaw: false
 
-    hints: view === "plan" ? [{ key: "Y", text: qsTr("Aplicar") }] : view === "progress" ? [{ key: "Y", text: showLog ? qsTr("Ocultar registro") : qsTr("Ver registro") }] : []
+    hints: view === "plan" ? [{ key: "Y", text: qsTr("Apply") }] : view === "progress" ? [{ key: "Y", text: showLog ? qsTr("Hide log") : qsTr("Show log") }] : []
 
-    title: view === "progress" ? qsTr("Aplicando cambios")
-         : view === "result" ? (!result.ok ? qsTr("No se han aplicado los cambios") : result.what === "discard" ? qsTr("Cambios descartados") : qsTr("Cambios listos"))
-         : view === "empty" ? qsTr("El carrito está vacío")
-         : view === "conflict" ? qsTr("Hay que elegir") : qsTr("Revisa los cambios")
-    description: view === "progress" ? qsTr("Puedes seguir usando el equipo. Lo que tienes abierto no cambia hasta que reinicies.")
-         : view === "empty" ? qsTr("Busca paquetes o elige qué quitar en Instalados. Se aplica todo a la vez.")
-         : view === "conflict" ? qsTr("Lo que has elegido no puede ir junto. Ocelado no decide por ti.")
-         : view === "plan" ? qsTr("Es una simulación: todavía no se ha tocado nada.") : ""
+    title: view === "progress" ? qsTr("Applying changes")
+         : view === "result" ? (!result.ok ? qsTr("The changes were not applied") : result.what === "discard" ? qsTr("Changes discarded") : qsTr("Changes ready"))
+         : view === "empty" ? qsTr("The cart is empty")
+         : view === "conflict" ? qsTr("A choice is needed") : qsTr("Review the changes")
+    description: view === "progress" ? qsTr("You can keep using the device. What you have open does not change until you restart.")
+         : view === "empty" ? qsTr("Search for packages, or choose what to remove in Installed. Everything is applied at once.")
+         : view === "conflict" ? qsTr("What you chose cannot go together. Ocelado does not decide for you.")
+         : view === "plan" ? qsTr("This is a simulation: nothing has been touched yet.") : ""
 
     /// The focused control is gone: Main.qml picks another (controller)
     signal refocus()
@@ -66,7 +66,7 @@ PageBase {
     }
     function packages(kinds) {
         var n = changes.filter(function (c) { return kinds.indexOf(c.kind) >= 0 }).length
-        return n === 1 ? qsTr("1 paquete") : qsTr("%1 paquetes").arg(n)
+        return qsTr("%n package(s)", "", n)
     }
 
     Component.onCompleted: if (!Backend.applying && !finished) review()
@@ -80,14 +80,14 @@ PageBase {
         visible: page.view === "empty"
         kind: "primary"
         iconPath: Icons.search
-        text: qsTr("Buscar paquetes")
+        text: qsTr("Search for packages")
         onClicked: page.navigate("search")
     }
     RowLayout {
         visible: page.view === "working"
         spacing: 12
         BusyIndicator { running: visible; implicitWidth: 28; implicitHeight: 28 }
-        TextLine { text: qsTr("Calculando qué cambia…") }
+        TextLine { text: qsTr("Working out what changes…") }
     }
 
     // ---- Summary ----
@@ -100,18 +100,19 @@ PageBase {
             spacing: 14
             Icon { path: Icons.shield; size: 30; color: Theme.amber; strokeWidth: 2 }
             TextLine {
-                text: qsTr("No se puede: Ocelado dejaría de arrancar o de actualizarse")
+                text: qsTr("Not possible: Ocelado would no longer start or update")
                 color: Theme.text
                 font.pixelSize: Theme.handheld ? 22 : 19
                 font.weight: Font.DemiBold
             }
         }
         TextLine {
-            text: page.view === "blocked" ? qsTr("Estos cambios quitarían %1.").arg(Texts.names(page.sim.blocked, 6)) : ""
+            //: %1 is a list of packages
+            text: page.view === "blocked" ? qsTr("These changes would remove %1.").arg(Texts.names(page.sim.blocked, 6)) : ""
             color: Theme.amberText
         }
         TextLine {
-            text: qsTr("Quita del carrito lo que lo provoca. El resto de lo que has elegido se puede instalar igual.")
+            text: qsTr("Take what causes it out of the cart. The rest of what you chose can still be installed.")
             color: Theme.amberText
         }
     }
@@ -124,14 +125,15 @@ PageBase {
             spacing: 14
             Icon { path: Icons.warning; size: 30; color: Theme.amber; strokeWidth: 2 }
             TextLine {
-                text: qsTr("Esto quitaría partes esenciales de Ocelado")
+                text: qsTr("This would remove essential parts of Ocelado")
                 color: Theme.text
                 font.pixelSize: Theme.handheld ? 22 : 19
                 font.weight: Font.DemiBold
             }
         }
         TextLine {
-            text: page.view === "confirm" ? qsTr("Saldrían %1. Al reiniciar podrías quedarte sin escritorio o sin parte de lo que trae Ocelado.").arg(Texts.names(page.sim.confirm, 6)) : ""
+            //: %1 is a list of packages
+            text: page.view === "confirm" ? qsTr("It would remove %1. After restarting you could be left without a desktop, or without part of what Ocelado includes.").arg(Texts.names(page.sim.confirm, 6)) : ""
             color: Theme.amberText
         }
     }
@@ -141,14 +143,16 @@ PageBase {
         columns: page.width > 700 ? 5 : 3
         columnSpacing: 12
         rowSpacing: 12
-        Figure { label: qsTr("Entran"); value: page.packages(["install"]) }
-        Figure { label: qsTr("Salen"); value: page.packages(["remove"]) }
-        Figure { label: qsTr("Cambian"); value: page.packages(["upgrade", "downgrade", "replace"]) }
-        Figure { label: qsTr("Descarga"); value: page.isPlan ? Theme.bytes(page.sim.plan.download) : "" }
+        //: Heading of a number of packages: those that come in
+        Figure { label: qsTr("To install"); value: page.packages(["install"]) }
+        Figure { label: qsTr("To remove"); value: page.packages(["remove"]) }
+        Figure { label: qsTr("To change"); value: page.packages(["upgrade", "downgrade", "replace"]) }
+        Figure { label: qsTr("Download"); value: page.isPlan ? Theme.bytes(page.sim.plan.download) : "" }
         Figure {
-            label: qsTr("En disco")
-            value: !page.isPlan ? "" : page.sim.plan.space < 0 ? qsTr("%1 menos").arg(Theme.bytes(-page.sim.plan.space))
-                                                               : qsTr("%1 más").arg(Theme.bytes(page.sim.plan.space))
+            label: qsTr("On disk")
+            //: Disk space; %1 is a size, such as 12 MB
+            value: !page.isPlan ? "" : page.sim.plan.space < 0 ? qsTr("%1 less").arg(Theme.bytes(-page.sim.plan.space))
+                                                               : qsTr("%1 more").arg(Theme.bytes(page.sim.plan.space))
         }
     }
     Rectangle {
@@ -185,12 +189,12 @@ PageBase {
         spacing: 14
         OButton {
             visible: !page.expanded && page.changes.length > table.few
-            text: page.changes.length - table.few === 1 ? qsTr("Ver el paquete restante") : qsTr("Ver los %1 paquetes restantes").arg(page.changes.length - table.few)
+            text: qsTr("Show %n more package(s)", "", page.changes.length - table.few)
             onClicked: page.expanded = true
         }
         TextLine {
             visible: page.fits
-            text: page.isPlan ? qsTr("Quedan %1 libres.").arg(Theme.bytes(page.sim.free)) : ""
+            text: page.isPlan ? qsTr("%1 will be left free.").arg(Theme.bytes(page.sim.free)) : ""
             color: Theme.textFaint
             font.pixelSize: Theme.fontSmall
         }
@@ -198,14 +202,15 @@ PageBase {
     Banner {
         visible: page.isPlan && !page.fits
         iconPath: Icons.storage
-        title: qsTr("No hay espacio suficiente")
-        text: page.isPlan ? qsTr("Hacen falta %1 y quedan %2.").arg(Theme.bytes(page.sim.needed)).arg(Theme.bytes(page.sim.free)) : ""
+        title: qsTr("Not enough space")
+        //: Both are sizes, such as 12 MB
+        text: page.isPlan ? qsTr("%1 are needed and %2 are left.").arg(Theme.bytes(page.sim.needed)).arg(Theme.bytes(page.sim.free)) : ""
     }
     Banner {
         visible: Backend.systemBusy && ["plan", "confirm"].indexOf(page.view) >= 0
         tone: "blue"
         iconPath: Icons.updates
-        text: qsTr("Ocelado se está actualizando en segundo plano. Podrás aplicar cuando termine.")
+        text: qsTr("Ocelado is updating in the background. You can apply when it finishes.")
     }
     CheckBox {
         id: check
@@ -217,7 +222,7 @@ PageBase {
         padding: 6
         // A press from the controller arrives as clicked()
         onClicked: page.understood = checked
-        text: qsTr("Entiendo que Ocelado puede dejar de funcionar")
+        text: qsTr("I understand that Ocelado may stop working")
         indicator: Rectangle {
             x: check.leftPadding
             anchors.verticalCenter: parent.verticalCenter
@@ -242,14 +247,14 @@ PageBase {
         Layout.fillWidth: true
         spacing: 12
         TextLine {
-            text: qsTr("Se pedirá tu contraseña. Tendrás que reiniciar para usar los cambios.")
+            text: qsTr("You will be asked for your password. You need to restart to use the changes.")
             font.pixelSize: Theme.fontSmall
         }
-        OButton { visible: !Theme.handheld; text: qsTr("Volver al carrito"); onClicked: page.navigate("search") }
+        OButton { visible: !Theme.handheld; text: qsTr("Back to the cart"); onClicked: page.navigate("search") }
         OButton {
             kind: "primary"
             enabled: page.fits && !Backend.systemBusy
-            text: qsTr("Aplicar cambios")
+            text: qsTr("Apply changes")
             onClicked: page.apply()
         }
     }
@@ -258,26 +263,26 @@ PageBase {
         Layout.fillWidth: true
         spacing: 12
         TextLine {
-            text: page.view === "confirm" ? qsTr("Si algo sale mal, podrás elegir la instantánea anterior en el menú de arranque.") : ""
+            text: page.view === "confirm" ? qsTr("If something goes wrong, you can choose the previous snapshot in the boot menu.") : ""
             font.pixelSize: Theme.fontSmall
         }
         OButton {
             visible: page.view === "confirm"
             kind: "warning"
             enabled: page.understood && page.fits && !Backend.systemBusy
-            text: qsTr("Quitar de todas formas")
+            text: qsTr("Remove anyway")
             onClicked: page.apply()
         }
         OButton {
             kind: "primary"
-            text: qsTr("Cancelar lo que iba a quitar")
+            text: qsTr("Cancel the removals")
             onClicked: page.takeOut(Cart.names(Cart.remove))
             visible: Cart.remove.length > 0
         }
         OButton {
             visible: Cart.remove.length === 0
             kind: "primary"
-            text: qsTr("Vaciar el carrito")
+            text: qsTr("Empty the cart")
             onClicked: Cart.clear()
         }
     }
@@ -331,9 +336,9 @@ PageBase {
         }
         TextLine {
             visible: conflict.problem !== null && !conflict.problem.solutions.some(function (s) { return s.supported })
-            text: qsTr("No hay ninguna opción segura para esto. Saca del carrito alguno de los paquetes que has elegido.")
+            text: qsTr("There is no safe option for this. Take one of the packages you chose out of the cart.")
         }
-        OButton { visible: !page.showRaw; text: qsTr("Ver el mensaje original"); onClicked: page.showRaw = true }
+        OButton { visible: !page.showRaw; text: qsTr("Show the original message"); onClicked: page.showRaw = true }
         Card {
             visible: page.showRaw
             Layout.fillWidth: true
@@ -345,12 +350,12 @@ PageBase {
         }
         RowLayout {
             spacing: 12
-            TextLine { text: qsTr("Después verás el resumen, con tu elección."); font.pixelSize: Theme.fontSmall }
-            OButton { visible: !Theme.handheld; text: qsTr("Volver al carrito"); onClicked: page.navigate("search") }
+            TextLine { text: qsTr("Next you will see the summary, with your choice."); font.pixelSize: Theme.fontSmall }
+            OButton { visible: !Theme.handheld; text: qsTr("Back to the cart"); onClicked: page.navigate("search") }
             OButton {
                 kind: "primary"
                 enabled: page.choice >= 0
-                text: qsTr("Continuar")
+                text: qsTr("Continue")
                 onClicked: Cart.load(Backend.solve(Cart.json, JSON.stringify(conflict.problem.solutions[page.choice])))
             }
         }
@@ -361,8 +366,8 @@ PageBase {
         visible: ["nothing", "not_found", "error"].indexOf(page.view) >= 0
         Layout.fillWidth: true
         readonly property var why: page.view === "error" ? Texts.failure(page.sim.error.reason)
-            : page.view === "not_found" ? { title: qsTr("Ya no están en los repositorios"), text: Texts.names(page.sim.names, 6) }
-            : { title: qsTr("No hay nada que cambiar"), text: qsTr("Lo que has elegido ya está como quieres.") }
+            : page.view === "not_found" ? { title: qsTr("No longer in the repositories"), text: Texts.names(page.sim.names, 6) }
+            : { title: qsTr("Nothing to change"), text: qsTr("What you chose is already the way you want it.") }
         id: noPlan
         TextLine { text: noPlan.why.title; color: Theme.text; font.pixelSize: Theme.fontLarge; font.weight: Font.DemiBold }
         TextLine { text: noPlan.why.text }
@@ -372,16 +377,16 @@ PageBase {
             OButton {
                 kind: "primary"
                 visible: page.view === "error"
-                text: qsTr("Reintentar")
+                text: qsTr("Try again")
                 onClicked: page.review()
             }
             OButton {
                 visible: page.view === "not_found"
                 kind: "primary"
-                text: qsTr("Sacarlos del carrito")
+                text: qsTr("Take them out of the cart")
                 onClicked: page.takeOut(page.sim.names)
             }
-            OButton { text: qsTr("Vaciar el carrito"); onClicked: Cart.clear() }
+            OButton { text: qsTr("Empty the cart"); onClicked: Cart.clear() }
         }
     }
 
@@ -404,7 +409,7 @@ PageBase {
                 Layout.fillWidth: true
                 spacing: 3
                 TextLine {
-                    text: Backend.pending ? qsTr("Reinicia para empezar a usarlos") : qsTr("El sistema sigue como estaba")
+                    text: Backend.pending ? qsTr("Restart to start using them") : qsTr("The system is as it was")
                     color: Theme.text
                     font.pixelSize: Theme.fontLarge
                     font.weight: Font.DemiBold
@@ -412,7 +417,7 @@ PageBase {
                 TextLine { visible: text !== ""; text: page.lastChanges }
             }
             OButton {
-                text: Backend.pending ? qsTr("Luego") : qsTr("Cerrar")
+                text: Backend.pending ? qsTr("Later") : qsTr("Close")
                 onClicked: {
                     Backend.clearResult()
                     page.navigate("search")
@@ -422,7 +427,7 @@ PageBase {
                 visible: Backend.pending
                 kind: "primary"
                 iconPath: Icons.power
-                text: qsTr("Reiniciar ahora")
+                text: qsTr("Restart now")
                 onClicked: Backend.reboot()
             }
         }
@@ -439,13 +444,13 @@ PageBase {
         visible: page.view === "result" && page.result.ok === true && Backend.pending
         tone: "blue"
         iconPath: Icons.rollback
-        title: qsTr("¿Has cambiado de idea?")
-        text: qsTr("Puedes descartar los cambios pendientes sin reiniciar. Si añades algo más, se suma a ellos.")
+        title: qsTr("Changed your mind?")
+        text: qsTr("You can discard the pending changes without restarting. If you add something else, it joins them.")
         OButton {
-            text: qsTr("Descartar")
-            onClicked: page.confirm(qsTr("¿Descartar los cambios pendientes?"),
-                                    qsTr("El sistema se queda como está ahora. También se pierde cualquier actualización que estuviera esperando al reinicio."),
-                                    qsTr("Descartar"), true, function () { Backend.discard() })
+            text: qsTr("Discard")
+            onClicked: page.confirm(qsTr("Discard the pending changes?"),
+                                    qsTr("The system stays as it is now. Any update that was waiting for a restart is lost too."),
+                                    qsTr("Discard"), true, function () { Backend.discard() })
         }
     }
 
@@ -464,7 +469,7 @@ PageBase {
                 font.weight: Font.DemiBold
             }
         }
-        TextLine { text: failed.why.text + " " + qsTr("El sistema está igual que antes y el carrito se conserva."); color: Theme.textSoft }
+        TextLine { text: failed.why.text + " " + qsTr("The system is the same as before and the cart is kept."); color: Theme.textSoft }
         TextLine {
             visible: text !== ""
             text: page.result.detail || ""
@@ -475,7 +480,7 @@ PageBase {
             spacing: 12
             OButton {
                 kind: "primary"
-                text: Cart.count > 0 ? qsTr("Revisar otra vez") : qsTr("Cerrar")
+                text: Cart.count > 0 ? qsTr("Review again") : qsTr("Close")
                 onClicked: {
                     Backend.clearResult()
                     page.review()
@@ -487,16 +492,16 @@ PageBase {
     RowLayout {
         visible: logView.visible || (page.view === "progress" && !page.showLog)
         spacing: 10
-        SectionLabel { Layout.fillWidth: true; text: qsTr("Registro") }
+        SectionLabel { Layout.fillWidth: true; text: qsTr("Log") }
         OButton {
             visible: page.view === "progress"
-            text: page.showLog ? qsTr("Ocultar") : qsTr("Ver")
+            text: page.showLog ? qsTr("Hide") : qsTr("Show")
             onClicked: page.showLog = !page.showLog
         }
-        OButton { text: qsTr("Copiar"); onClicked: logView.copy() }
+        OButton { text: qsTr("Copy"); onClicked: logView.copy() }
         OButton {
             visible: page.view === "result"
-            text: saved === "" ? qsTr("Guardar") : qsTr("Guardado en Descargas")
+            text: saved === "" ? qsTr("Save") : qsTr("Saved in Downloads")
             property string saved: ""
             onClicked: saved = Backend.saveLog()
         }

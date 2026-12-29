@@ -7,13 +7,13 @@ mod system;
 use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
 
 const USAGE: &str = "\
-Uso: ozyp [opciones]
+Usage: ozyp [options]
 
-  --handheld         Fuerza la interfaz para mando (pantalla completa).
-  --desktop          Fuerza la interfaz de escritorio.
-  --page <id>        Abre una sección: search, installed, cart, undo.
-  --search <texto>   Abre la búsqueda con ese texto.
-  -h, --help         Muestra esta ayuda.
+  --handheld         Use the controller layout (full screen).
+  --desktop          Use the desktop layout.
+  --page <id>        Open a section: search, installed, cart, undo.
+  --search <text>    Open the search with that text.
+  -h, --help         Show this help.
 ";
 
 fn main() {
@@ -31,7 +31,7 @@ fn main() {
                 return;
             }
             other => {
-                eprintln!("Opción desconocida: {other}\n\n{USAGE}");
+                eprintln!("Unknown option: {other}\n\n{USAGE}");
                 std::process::exit(2);
             }
         }
@@ -42,11 +42,11 @@ fn main() {
     // password.
     let edition = system::Edition::detect(&system::OsRelease::load(), &system::Device::load());
     if system::in_game_mode() {
-        eprintln!("ozyp: solo funciona en el modo escritorio");
+        eprintln!("ozyp: it only works in desktop mode");
         std::process::exit(1);
     }
     start.handheld = force_handheld.unwrap_or_else(|| edition.has_game_mode());
-    start.edition = edition.display_name();
+    start.edition = edition.id();
     let _ = bridge::START.set(start);
 
     // Our controls draw their own look; Basic keeps popups consistent
@@ -62,7 +62,8 @@ fn main() {
         app.as_mut().set_organization_name(&QString::from("ocelado-linux"));
     }
     bridge::qobject::set_desktop_file_name(&QString::from("ozyp"));
-    bridge::qobject::install_translation(&QString::from("/usr/share/ozyp/translations"));
+    let translations = std::env::var("OZYP_TRANSLATIONS").unwrap_or_else(|_| "/usr/share/ozyp/translations".into());
+    bridge::qobject::install_translation(&QString::from(&translations));
     bridge::qobject::install_pad_key_filter();
     let mut engine = QQmlApplicationEngine::new();
     if let Some(engine) = engine.as_mut() {

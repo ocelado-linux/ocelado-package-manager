@@ -8,7 +8,7 @@ Rectangle {
     id: bar
     property var hints: []
     /// What A does here
-    property string accept: qsTr("Seleccionar")
+    property string accept: qsTr("Select")
 
     implicitHeight: 60
     color: Theme.ground
@@ -57,8 +57,8 @@ Rectangle {
             id: windowHints
             spacing: 20
             visible: implicitWidth + pageHints.implicitWidth + 40 + 56 <= bar.width
-            Hint { key: "View"; label: qsTr("Minimizar") }
-            Hint { key: "Menu"; label: qsTr("Cerrar") }
+            Hint { key: "View"; label: qsTr("Minimize") }
+            Hint { key: "Menu"; label: qsTr("Close") }
         }
         Item { Layout.fillWidth: true }
         RowLayout {
@@ -73,8 +73,8 @@ Rectangle {
                     label: modelData.text
                 }
             }
-            Hint { key: "B"; label: qsTr("Atrás") }
-            Hint { key: "L1 R1"; label: qsTr("Sección") }
+            Hint { key: "B"; label: qsTr("Back") }
+            Hint { key: "L1 R1"; label: qsTr("Section") }
         }
     }
 }

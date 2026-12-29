@@ -154,12 +154,12 @@ ApplicationWindow {
 
     function closeWindow(ask) {
         if (Backend.applying)
-            confirm.ask(qsTr("Hay cambios en marcha"),
-                        qsTr("Si cierras, la operación sigue sola hasta el final, pero no verás cómo acaba."),
-                        qsTr("Cerrar"), true, function () { Qt.quit() })
+            confirm.ask(qsTr("Changes are being applied"),
+                        qsTr("If you close, the operation carries on by itself until it ends, but you will not see how it went."),
+                        qsTr("Close"), true, function () { Qt.quit() })
         else if (ask)
-            confirm.ask(qsTr("¿Cerrar OZyp?"), Cart.count > 0 ? qsTr("Se vacía el carrito.") : "",
-                        qsTr("Cerrar"), false, function () { Qt.quit() })
+            confirm.ask(qsTr("Close OZyp?"), Cart.count > 0 ? qsTr("The cart will be emptied.") : "",
+                        qsTr("Close"), false, function () { Qt.quit() })
         else
             Qt.quit()
     }
@@ -217,10 +217,10 @@ ApplicationWindow {
         }
         function onFlathubDone(id, error) {
             if (error === "") {
-                notice.show(true, qsTr("Instalada desde Flathub. Ya puedes abrirla."))
+                notice.show(true, qsTr("Installed from Flathub. You can open it now."))
                 Cart.drop(JSON.parse(Backend.detailsJson).name || "")
             } else {
-                notice.show(false, qsTr("No se pudo instalar desde Flathub: %1").arg(error))
+                notice.show(false, qsTr("Could not install from Flathub: %1").arg(error))
             }
         }
     }
@@ -308,7 +308,7 @@ ApplicationWindow {
                     spacing: 12
                     Icon { path: Icons.updates; size: 20; color: Theme.blueSoftText }
                     TextLine {
-                        text: qsTr("Ocelado se está actualizando en segundo plano. Puedes seguir eligiendo; podrás aplicar cuando termine.")
+                        text: qsTr("Ocelado is updating in the background. You can keep choosing, and apply when it finishes.")
                         color: Theme.blueSoftText
                     }
                 }
@@ -333,7 +333,7 @@ ApplicationWindow {
                 visible: Backend.handheld
                 Layout.fillWidth: true
                 hints: pageLoader.item && pageLoader.item.hints ? pageLoader.item.hints : []
-                accept: pageLoader.item && pageLoader.item.accept ? pageLoader.item.accept : qsTr("Seleccionar")
+                accept: pageLoader.item && pageLoader.item.accept ? pageLoader.item.accept : qsTr("Select")
             }
         }
     }

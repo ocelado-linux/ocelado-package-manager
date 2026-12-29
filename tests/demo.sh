@@ -63,5 +63,6 @@ stubs "$work" "$first"
 printf '#!/bin/bash\n[ -n "${DEMO_PKEXEC:-}" ] && exit "$DEMO_PKEXEC"\nexec "$@"\n' > bin/pkexec
 printf '#!/bin/sh\ncase "$1" in remote-ls) echo org.kde.kdenlive; echo org.shotcut.Shotcut;; info) exit 1;; *) sleep 1;; esac\n' > bin/flatpak
 chmod +x bin/pkexec bin/flatpak
-export PATH="$work/bin:$PATH" OZYP_LIBEXEC="$here/target/debug"
+make -s -C "$here" qm
+export PATH="$work/bin:$PATH" OZYP_LIBEXEC="$here/target/debug" OZYP_TRANSLATIONS="$here/target/translations"
 "$here/target/debug/ozyp" "$@"

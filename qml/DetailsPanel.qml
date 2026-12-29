@@ -42,11 +42,12 @@ Card {
         text: {
             if (!panel.pkg)
                 return ""
-            var out = [qsTr("Versión %1").arg(panel.pkg.version)]
+            var out = [qsTr("Version %1").arg(panel.pkg.version)]
             if (panel.pkg.repo)
-                out.push(qsTr("Repositorio %1").arg(panel.pkg.repo))
+                out.push(qsTr("Repository %1").arg(panel.pkg.repo))
             if (panel.loaded && panel.details.size)
-                out.push(qsTr("Ocupa %1").arg(panel.details.size))
+                //: %1 is a size, such as 12 MB
+                out.push(qsTr("Takes up %1").arg(panel.details.size))
             return out.join("\n")
         }
         font.pixelSize: Theme.fontSmall
@@ -64,8 +65,8 @@ Card {
             anchors.margins: 14
             spacing: 10
             TextLine {
-                text: panel.details.flathubInstalled ? qsTr("Ya la tienes instalada desde Flathub.")
-                                                     : qsTr("También está en Flathub. Instalada desde ahí, no hay que reiniciar.")
+                text: panel.details.flathubInstalled ? qsTr("You already have it installed from Flathub.")
+                                                     : qsTr("Also on Flathub. Installed from there, no restart is needed.")
                 color: Theme.blueSoftText
                 font.pixelSize: Theme.fontSmall
             }
@@ -74,14 +75,14 @@ Card {
                 visible: !panel.details.flathubInstalled
                 Layout.fillWidth: true
                 enabled: Backend.flathubInstalling === ""
-                text: Backend.flathubInstalling !== "" ? qsTr("Instalando…") : qsTr("Usar Flathub")
+                text: Backend.flathubInstalling !== "" ? qsTr("Installing…") : qsTr("Use Flathub")
                 onClicked: Backend.installFromFlathub(panel.details.flathub)
             }
         }
     }
     TextLine {
         visible: panel.blocked
-        text: qsTr("Ocelado lo necesita para arrancar o actualizarse: no se puede quitar.")
+        text: qsTr("Ocelado needs it to start or to update: it cannot be removed.")
         color: Theme.amberText
         font.pixelSize: Theme.fontSmall
     }
@@ -90,7 +91,7 @@ Card {
         visible: panel.pkg !== null && !panel.blocked
         Layout.fillWidth: true
         kind: panel.present || panel.cartState !== "" ? "secondary" : "primary"
-        text: panel.cartState !== "" ? qsTr("Sacar del carrito") : panel.present ? qsTr("Quitar") : qsTr("Añadir al carrito")
+        text: panel.cartState !== "" ? qsTr("Take out of the cart") : panel.present ? qsTr("Remove") : qsTr("Add to the cart")
         onClicked: panel.act()
     }
 }

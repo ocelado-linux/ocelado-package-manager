@@ -129,18 +129,19 @@ Rectangle {
         Badge {
             visible: Backend.pending
             tone: "blue"
-            text: qsTr("Pendiente de reiniciar")
+            //: Shown while there are changes waiting for a restart
+            text: qsTr("Restart pending")
         }
 
         // The window is fullscreen: no title bar of its own
         WindowButton {
             iconPath: Icons.minimize
-            label: qsTr("Minimizar")
+            label: qsTr("Minimize")
             onClicked: bar.minimizeRequested()
         }
         WindowButton {
             iconPath: Icons.cross
-            label: qsTr("Cerrar")
+            label: qsTr("Close")
             danger: true
             onClicked: bar.closeRequested()
         }

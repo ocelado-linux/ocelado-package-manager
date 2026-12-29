@@ -8,7 +8,7 @@ Popup {
     id: dialog
     property string title: ""
     property string text: ""
-    property string action: qsTr("Aceptar")
+    property string action: qsTr("OK")
     property bool danger: false
     property var callback: null
 
@@ -62,7 +62,7 @@ Popup {
             spacing: 10
             OButton {
                 id: cancelButton
-                text: qsTr("Cancelar")
+                text: qsTr("Cancel")
                 onClicked: dialog.close()
             }
             OButton {

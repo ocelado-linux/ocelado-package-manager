@@ -18,15 +18,20 @@ inline void setDesktopFileName(const QString &name)
     QGuiApplication::setDesktopFileName(name);
 }
 
-// The texts in the code are Spanish. A translation is a file named
-// ozyp_<language>.qm in `dir`; without one, Spanish stays.
+// The texts in the code are English. ozyp_en.qm only has their plurals, and
+// is always there for the languages without a translation; the one of the
+// user, ozyp_<language>.qm, goes first.
 inline void installTranslation(const QString &dir)
 {
-    if (QLocale().language() == QLocale::Spanish)
-        return;
-    static QTranslator translator;
-    if (translator.load(QLocale(), QStringLiteral("ozyp"), QStringLiteral("_"), dir))
+    static QTranslator english, translator;
+    if (english.load(QStringLiteral("ozyp_en"), dir))
+        QCoreApplication::installTranslator(&english);
+    if (QLocale().language() != QLocale::English
+        && translator.load(QLocale(), QStringLiteral("ozyp"), QStringLiteral("_"), dir))
         QCoreApplication::installTranslator(&translator);
+    if (qEnvironmentVariableIsSet("OZYP_DEBUG"))
+        qInfo("ozyp: language %s, translation %s", qPrintable(QLocale().name()),
+              translator.isEmpty() ? "none (English)" : qPrintable(translator.filePath()));
 }
 
 // ---- One controller press, one action ----

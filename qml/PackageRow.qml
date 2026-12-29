@@ -14,7 +14,7 @@ AbstractButton {
     property string badge: ""
     property string badgeTone: "neutral"
     /// Text of the button when the package is not in the cart
-    property string actionText: present ? qsTr("Quitar") : qsTr("Añadir")
+    property string actionText: present ? qsTr("Remove") : qsTr("Add")
     readonly property string cartState: { Cart.json; return Cart.state(pkg.name) }
     readonly property bool blocked: present && pkg.essential === "blocked"
     readonly property var details: JSON.parse(Backend.detailsJson)
@@ -86,13 +86,13 @@ AbstractButton {
             }
             Badge {
                 visible: text !== ""
-                text: row.cartState === "install" ? qsTr("En el carrito")
-                    : row.cartState === "remove" ? qsTr("Se quitará") : row.badge
+                text: row.cartState === "install" ? qsTr("In the cart")
+                    : row.cartState === "remove" ? qsTr("Will be removed") : row.badge
                 tone: row.cartState === "install" ? "green" : row.cartState === "remove" ? "amber" : row.badgeTone
             }
             OButton {
                 visible: !Theme.handheld && !row.blocked
-                text: row.cartState !== "" ? qsTr("Sacar") : row.actionText
+                text: row.cartState !== "" ? qsTr("Take out") : row.actionText
                 onClicked: row.act()
             }
         }
@@ -124,15 +124,15 @@ AbstractButton {
         spacing: 12
         Icon { path: Icons.globe; size: 18; color: Theme.blueSoftText }
         TextLine {
-            text: parent.already ? qsTr("Ya la tienes instalada desde Flathub.")
-                                 : qsTr("También está en Flathub. Instalada desde ahí, no hay que reiniciar.")
+            text: parent.already ? qsTr("You already have it installed from Flathub.")
+                                 : qsTr("Also on Flathub. Installed from there, no restart is needed.")
             color: Theme.blueSoftText
             font.pixelSize: Theme.fontSmall
         }
         OButton {
             visible: !parent.already
             enabled: Backend.flathubInstalling === ""
-            text: Backend.flathubInstalling === parent.appId ? qsTr("Instalando…") : qsTr("Usar Flathub")
+            text: Backend.flathubInstalling === parent.appId ? qsTr("Installing…") : qsTr("Use Flathub")
             onClicked: Backend.installFromFlathub(parent.appId)
         }
     }

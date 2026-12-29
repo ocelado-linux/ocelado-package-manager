@@ -43,7 +43,7 @@ Rectangle {
                     font.weight: Font.Bold
                 }
                 Label {
-                    text: Backend.editionName
+                    text: Texts.edition(Backend.editionName)
                     color: Theme.textFaint
                     font.pixelSize: 12
                 }
@@ -113,7 +113,7 @@ Rectangle {
                     spacing: 8
                     Icon { path: Icons.power; size: 18; color: Theme.blueSoftText }
                     Label {
-                        text: qsTr("Cambios pendientes")
+                        text: qsTr("Pending changes")
                         color: Theme.blueSoftText
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
@@ -121,14 +121,14 @@ Rectangle {
                 }
                 Label {
                     Layout.fillWidth: true
-                    text: qsTr("Se aplican al reiniciar.")
+                    text: qsTr("Applied after restarting.")
                     color: Theme.blueSoftText
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
                 }
                 OButton {
                     Layout.fillWidth: true
-                    text: qsTr("Reiniciar")
+                    text: qsTr("Restart")
                     enabled: !Backend.applying && !Backend.systemBusy
                     onClicked: Backend.reboot()
                 }

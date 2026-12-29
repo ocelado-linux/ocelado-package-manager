@@ -5,8 +5,8 @@ import org.ocelado.ozyp
 
 Item {
     id: page
-    readonly property var hints: [{ key: "X", text: qsTr("Filtrar") }, { key: "Y", text: qsTr("Carrito") }]
-    readonly property string accept: qsTr("Seleccionar")
+    readonly property var hints: [{ key: "X", text: qsTr("Filter") }, { key: "Y", text: qsTr("Cart") }]
+    readonly property string accept: qsTr("Select")
     signal navigate(string pageId)
 
     readonly property var all: JSON.parse(Backend.installedJson)
@@ -50,14 +50,14 @@ Item {
         ColumnLayout {
             spacing: 6
             Label {
-                text: qsTr("Instalados")
+                text: qsTr("Installed")
                 color: Theme.text
                 font.pixelSize: Theme.fontTitle
                 font.weight: Font.Bold
             }
             TextLine {
                 visible: Backend.pending
-                text: qsTr("Lo que tendrás al reiniciar, con los cambios pendientes ya contados.")
+                text: qsTr("What you will have after restarting, pending changes included.")
             }
         }
         RowLayout {
@@ -66,21 +66,21 @@ Item {
                 id: field
                 Layout.fillWidth: true
                 Layout.rightMargin: 4
-                placeholderText: qsTr("Filtrar")
+                placeholderText: qsTr("Filter")
                 onTextEdited: typing.restart()
             }
-            Chip { text: qsTr("Instalados por ti"); on: page.filter === "user"; onClicked: page.filter = "user" }
-            Chip { text: qsTr("Todos"); on: page.filter === "all"; onClicked: page.filter = "all" }
+            Chip { text: qsTr("Installed by you"); on: page.filter === "user"; onClicked: page.filter = "user" }
+            Chip { text: qsTr("All"); on: page.filter === "all"; onClicked: page.filter = "all" }
             Chip {
                 visible: Backend.pending
-                text: qsTr("Pendientes")
+                text: qsTr("Pending")
                 on: page.filter === "pending"
                 onClicked: page.filter = "pending"
             }
         }
         TextLine {
             visible: page.shown.length === 0
-            text: !Backend.installedLoaded ? qsTr("Leyendo los paquetes instalados…") : qsTr("No hay paquetes que mostrar aquí.")
+            text: !Backend.installedLoaded ? qsTr("Reading the installed packages…") : qsTr("There are no packages to show here.")
         }
         ListView {
             id: list
@@ -102,12 +102,12 @@ Item {
                 pkg: modelData
                 // One that is leaving can only be kept, that is, installed
                 present: modelData.state !== "leaving"
-                actionText: present ? qsTr("Quitar") : qsTr("Conservar")
-                badge: modelData.state === "arriving" ? qsTr("Al reiniciar")
-                     : modelData.state === "leaving" ? qsTr("Se va al reiniciar")
-                     : modelData.state === "changing" ? qsTr("Cambia al reiniciar")
-                     : modelData.essential === "blocked" ? qsTr("Imprescindible")
-                     : modelData.essential === "confirm" ? qsTr("Esencial") : ""
+                actionText: present ? qsTr("Remove") : qsTr("Keep")
+                badge: modelData.state === "arriving" ? qsTr("After restarting")
+                     : modelData.state === "leaving" ? qsTr("Goes after restarting")
+                     : modelData.state === "changing" ? qsTr("Changes after restarting")
+                     : modelData.essential === "blocked" ? qsTr("Required")
+                     : modelData.essential === "confirm" ? qsTr("Essential") : ""
                 badgeTone: modelData.state === "leaving" ? "amber" : modelData.state === "current" ? "neutral" : "blue"
                 onAct: Cart.toggle(pkg, present)
                 onClicked: act()

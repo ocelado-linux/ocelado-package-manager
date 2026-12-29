@@ -48,13 +48,13 @@ AbstractButton {
     contentItem: Row {
         Cell {
             share: 26
-            text: row.header ? qsTr("Paquete") : row.change.name
+            text: row.header ? qsTr("Package") : row.change.name
             color: row.header ? Theme.textMuted : Theme.text
             font.weight: Font.DemiBold
         }
         Cell {
             share: 15
-            text: row.header ? qsTr("Cambio") : Texts.kind(row.change.kind)
+            text: row.header ? qsTr("Change") : Texts.kind(row.change.kind)
             color: row.header ? Theme.textMuted
                  : row.change.kind === "install" ? Theme.accentSoftText
                  : row.change.kind === "remove" || row.change.kind === "downgrade" ? Theme.amber : Theme.blueSoftText
@@ -62,20 +62,21 @@ AbstractButton {
         }
         Cell {
             share: 24
-            text: row.header ? qsTr("Versión")
+            text: row.header ? qsTr("Version")
                 : row.change.old_version !== "" && row.change.old_version !== row.change.version
-                  ? qsTr("%1 a %2").arg(Texts.version(row.change.old_version)).arg(Texts.version(row.change.version))
+                  //: %1 is the installed version and %2 the new one
+                  ? qsTr("%1 to %2").arg(Texts.version(row.change.old_version)).arg(Texts.version(row.change.version))
                   : Texts.version(row.change.version)
         }
         Cell {
             visible: !Theme.handheld
             share: 17
-            text: row.header ? qsTr("Repositorio") : row.change.kind === "remove" ? "" : row.change.repo
+            text: row.header ? qsTr("Repository") : row.change.kind === "remove" ? "" : row.change.repo
         }
         Cell {
             share: 24
-            text: row.header ? qsTr("Motivo") : row.change.chosen ? qsTr("Lo has elegido")
-                : row.change.kind === "remove" ? qsTr("Depende de algo que sale") : qsTr("Es una dependencia")
+            text: row.header ? qsTr("Reason") : row.change.chosen ? qsTr("You chose it")
+                : row.change.kind === "remove" ? qsTr("Needs something that is removed") : qsTr("It is a dependency")
         }
         Item {
             width: 36

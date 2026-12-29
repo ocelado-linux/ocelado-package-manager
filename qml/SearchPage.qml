@@ -5,8 +5,8 @@ import org.ocelado.ozyp
 
 Item {
     id: page
-    readonly property var hints: [{ key: "X", text: qsTr("Buscar") }, { key: "Y", text: qsTr("Carrito") }]
-    readonly property string accept: current && !current.installed && Cart.state(current.name) === "" ? qsTr("Añadir") : qsTr("Seleccionar")
+    readonly property var hints: [{ key: "X", text: qsTr("Search") }, { key: "Y", text: qsTr("Cart") }]
+    readonly property string accept: current && !current.installed && Cart.state(current.name) === "" ? qsTr("Add") : qsTr("Select")
     signal navigate(string pageId)
 
     readonly property var results: JSON.parse(Backend.resultsJson)
@@ -100,7 +100,7 @@ Item {
             spacing: 16
             Label {
                 visible: !Theme.handheld
-                text: qsTr("Buscar")
+                text: qsTr("Search")
                 color: Theme.text
                 font.pixelSize: Theme.fontTitle
                 font.weight: Font.Bold
@@ -108,7 +108,7 @@ Item {
             SearchField {
                 id: field
                 Layout.fillWidth: true
-                placeholderText: qsTr("Nombre o para qué sirve")
+                placeholderText: qsTr("Name or what it is for")
                 onTextEdited: searchTimer.restart()
                 onAccepted: {
                     searchTimer.stop()
@@ -118,10 +118,10 @@ Item {
             Banner {
                 visible: page.problem.reason !== undefined
                 title: visible ? Texts.failure(page.problem.reason).title : ""
-                text: page.results.length > 0 ? qsTr("Se muestra la última lista de paquetes descargada.")
+                text: page.results.length > 0 ? qsTr("Showing the last package list that was downloaded.")
                                               : visible ? Texts.failure(page.problem.reason).text + (page.problem.detail ? "\n" + page.problem.detail : "") : ""
                 OButton {
-                    text: qsTr("Reintentar")
+                    text: qsTr("Try again")
                     enabled: !Backend.refreshing
                     onClicked: Backend.refreshRepos()
                 }
@@ -130,7 +130,7 @@ Item {
                 visible: page.repos.length > 1
                 Layout.fillWidth: true
                 spacing: 8
-                Chip { text: qsTr("Todos"); on: page.repo === ""; onClicked: page.repo = "" }
+                Chip { text: qsTr("All"); on: page.repo === ""; onClicked: page.repo = "" }
                 Repeater {
                     model: page.repos
                     delegate: Chip {
@@ -151,10 +151,10 @@ Item {
                     implicitHeight: 24
                 }
                 TextLine {
-                    text: Backend.refreshing ? qsTr("Actualizando la lista de paquetes…")
-                        : Backend.searching ? qsTr("Buscando…")
-                        : Backend.searched === "" ? qsTr("Escribe al menos dos letras. Los paquetes que elijas se instalan juntos.")
-                        : qsTr("No hay ningún paquete que coincida con «%1».").arg(Backend.searched)
+                    text: Backend.refreshing ? qsTr("Updating the package list…")
+                        : Backend.searching ? qsTr("Searching…")
+                        : Backend.searched === "" ? qsTr("Type at least two letters. The packages you choose are installed together.")
+                        : qsTr("No package matches “%1”.").arg(Backend.searched)
                 }
             }
             RowLayout {
@@ -181,7 +181,8 @@ Item {
                         pkg: modelData
                         present: modelData.installed
                         expanded: !Theme.handheld && page.current !== null && page.current.name === modelData.name
-                        badge: blocked ? qsTr("Imprescindible") : present ? qsTr("Instalado") : ""
+                        //: Badge of the packages that cannot be removed
+                        badge: blocked ? qsTr("Required") : present ? qsTr("Installed") : ""
                         badgeTone: blocked ? "neutral" : "green"
                         onAct: Cart.toggle(pkg, present)
                         onClicked: Theme.handheld ? act() : page.choose(pkg)

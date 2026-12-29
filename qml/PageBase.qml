@@ -14,7 +14,7 @@ Flickable {
     /// Extra button hints for the handheld bar: [{ key: "Y", text: "Instalar" }]
     property var hints: []
     /// What A does, when it is not "select"
-    property string accept: qsTr("Seleccionar")
+    property string accept: qsTr("Select")
 
     signal navigate(string pageId)
     /// Asks Main.qml to show the confirmation dialog; `callback` runs on OK.

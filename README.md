@@ -11,7 +11,7 @@ a desktop window, and full screen at 1280×800 with a controller (editions
 with Game Mode, in Desktop Mode only: Game Mode cannot ask for a password).
 
 Rust with Qt 6 / QML through [CXX-Qt](https://github.com/KDAB/cxx-qt). Texts
-in Spanish, ready to translate (`make translations`, `i18n/`).
+in English, with a complete Spanish translation.
 
 ## How it works
 
@@ -62,6 +62,20 @@ in a checkout of `ocelado-packages` beside this one).
 `OZYP_CART='{"install":["mpv"],"remove":[]}'` fills the cart.
 Arrow keys, Enter and Esc act like the d-pad, A and B; Ctrl+PgUp/PgDown like
 L1/R1.
+
+### Translations
+
+The texts in `qml/` are English and each language is a file in `i18n/`.
+`ozyp_en.ts` only holds the English plurals.
+
+- After changing a text: `make translations`, then translate what is new in
+  `i18n/ozyp_es.ts` (Qt Linguist opens it). `make test` fails if anything is
+  missing in Spanish.
+- New language: `make translations NEW=de`, translate `i18n/ozyp_de.ts` and
+  add its `.qm` to `packaging/ozyp.spec`. Whatever is missing shows in English.
+- To try it without installing: `make qm`, then
+  `OZYP_TRANSLATIONS=$PWD/target/translations LANG=de_DE.UTF-8 ozyp`.
+  `OZYP_DEBUG=1` prints the language that was loaded.
 
 ## Packaging
 

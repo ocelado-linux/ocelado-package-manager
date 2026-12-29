@@ -21,22 +21,24 @@ Card {
             spacing: 3
             Label {
                 Layout.fillWidth: true
-                text: [qsTr("Preparando"), qsTr("Descargando %1").arg(card.progress.package),
-                       (card.progress.removing ? qsTr("Quitando %1") : qsTr("Instalando %1")).arg(card.progress.package),
-                       qsTr("Terminando")][card.stage]
+                text: [qsTr("Preparing"), qsTr("Downloading %1").arg(card.progress.package),
+                       (card.progress.removing ? qsTr("Removing %1") : qsTr("Installing %1")).arg(card.progress.package),
+                       qsTr("Finishing")][card.stage]
                 color: Theme.text
                 font.pixelSize: Theme.fontLarge
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             TextLine {
-                text: card.progress.total > 0 ? qsTr("Paquete %1 de %2").arg(card.progress.current).arg(card.progress.total)
-                                              : qsTr("Puede tardar unos minutos")
+                //: Which package it is on, and how many there are
+                text: card.progress.total > 0 ? qsTr("Package %1 of %2").arg(card.progress.current).arg(card.progress.total)
+                                              : qsTr("It may take a few minutes")
                 font.pixelSize: Theme.fontSmall
             }
         }
         Label {
-            text: qsTr("%1 %").arg(Math.round(card.done * 100))
+            //: A percentage; %1 is a number
+            text: qsTr("%1%").arg(Math.round(card.done * 100))
             color: Theme.accentSoftText
             font.pixelSize: Theme.handheld ? 28 : 22
             font.weight: Font.Bold
@@ -58,7 +60,7 @@ Card {
     RowLayout {
         spacing: Theme.handheld ? 40 : 28
         Repeater {
-            model: [qsTr("Preparar"), qsTr("Descargar"), qsTr("Instalar"), qsTr("Terminar")]
+            model: [qsTr("Prepare"), qsTr("Download"), qsTr("Install"), qsTr("Finish")]
             delegate: RowLayout {
                 id: step
                 required property string modelData
